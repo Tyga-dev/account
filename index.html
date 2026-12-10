@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Regulator Flow | V27 Pro</title>
+    <title>Regulator Flow | V28 Pro</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -25,11 +25,15 @@
         .live-time { font-size: 1.2rem; font-weight: 800; color: var(--opay-teal); }
         .label { font-size: 0.7rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; margin-bottom: 5px; display: block; }
         .input-custom { background: #111; border: 1px solid #333; color: white; border-radius: 10px; padding: 12px; width: 100%; margin-bottom: 15px; font-size: 0.9rem; outline: none; }
+        .input-custom:focus { border-color: var(--opay-teal); }
         .btn-opay { background: var(--opay-teal); color: #000; font-weight: 800; border: none; border-radius: 10px; padding: 14px; width: 100%; margin-bottom: 10px; cursor: pointer; }
-        .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; background: #111; border-radius: 12px; margin-bottom: 8px; border: 1px solid #222; }
-        
+        .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: #111; border-radius: 15px; margin-bottom: 10px; border: 1px solid #222; }
+        .tx-note { color: #b5b5b5; font-size: 0.78rem; margin-top: 4px; font-style: italic; }
         .group-header { font-weight: 800; color: var(--opay-teal); margin-top: 25px; margin-bottom: 10px; font-size: 0.85rem; letter-spacing: 1px; border-left: 3px solid var(--opay-teal); padding-left: 10px; text-transform: uppercase; }
-        .subgroup-header { font-weight: 700; color: var(--text-dim); margin-top: 15px; margin-bottom: 8px; font-size: 0.75rem; letter-spacing: 0.5px; padding-left: 10px; text-transform: uppercase; border-left: 2px solid #444; }
+
+        .custom-span-box { display: none; align-items: center; gap: 6px; background: #141414; border: 1px solid #333; border-radius: 10px; padding: 4px 10px; }
+        .custom-span-box.active { display: inline-flex; }
+        .custom-span-input { width: 58px; background: transparent; border: none; color: var(--opay-teal); font-weight: 800; font-size: 0.85rem; text-align: center; outline: none; padding: 2px; }
 
         .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
         .stat-card { background: var(--surface); border-radius: 20px; padding: 25px; position: relative; overflow: hidden; border: 1px solid #222; }
@@ -50,14 +54,14 @@
             #printArea { display: block !important; width: 100% !important; margin: 0 !important; padding: 15px !important; }
             .p-header { border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: flex-end; }
             .p-summary-wrapper { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 30px; }
-            .p-box { border: 1px solid #000; padding: 12px; background: #f9f9f9 !important; -webkit-print-color-adjust: exact; }
-            .p-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
-            .p-table th { background: #f0f0f0 !important; border: 1px solid #000; padding: 8px; text-align: left; font-size: 12px; -webkit-print-color-adjust: exact; }
-            .p-table td { border: 1px solid #eee; padding: 8px; font-size: 12px; }
-            .group-label-print { background: #000 !important; color: #fff !important; padding: 5px 12px; font-weight: bold; font-size: 13px; margin-top: 20px; display: inline-block; -webkit-print-color-adjust: exact; text-transform: uppercase; }
-            .subgroup-label-print { background: #e0e0e0 !important; color: #000 !important; padding: 3px 8px; font-weight: bold; font-size: 11px; margin-top: 10px; margin-bottom: 5px; display: inline-block; -webkit-print-color-adjust: exact; text-transform: uppercase; }
-            .text-in { color: #008f68 !important; font-weight: bold; }
-            .text-out { color: #d63031 !important; font-weight: bold; }
+            .p-box { border: 1px solid #000; padding: 12px; background: #f9f9f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .p-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+            .p-table th { background: #f0f0f0 !important; border: 1px solid #000; padding: 8px; text-align: left; font-size: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .p-table td { border: 1px solid #eee; padding: 8px; font-size: 12px; vertical-align: top; }
+            .p-subnote { display: block; color: #555; font-size: 11px; margin-top: 3px; font-style: italic; }
+            .group-label-print { background: #000 !important; color: #fff !important; padding: 5px 12px; font-weight: bold; font-size: 13px; margin-top: 20px; display: inline-block; -webkit-print-color-adjust: exact; print-color-adjust: exact; text-transform: uppercase; }
+            .text-in { color: #008f68 !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .text-out { color: #d63031 !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
 
         #toast { visibility: hidden; min-width: 180px; background: var(--opay-teal); color: #000; text-align: center; border-radius: 50px; padding: 10px; position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); font-weight: 800; z-index: 3000; }
@@ -79,19 +83,20 @@
 
         <label class="label">Date</label>
         <input type="date" id="manualDate" class="input-custom">
-        <label class="label">Group / Category (Optional)</label>
-        <input type="text" id="groupTag" class="input-custom" placeholder="E.G. PRINTING EXPENSES">
-        <label class="label">Reason / Item</label>
-        <input type="text" id="reason" class="input-custom" placeholder="Description">
+        <label class="label">Reason</label>
+        <input type="text" id="reason" class="input-custom" placeholder="DESCRIPTION">
         <label class="label">Amount (₦)</label>
         <input type="number" id="amount" class="input-custom" placeholder="0.00">
+        <label class="label">Note / Cost Breakdown (Optional)</label>
+        <input type="text" id="note" class="input-custom" placeholder="e.g. 2x items @ ₦5k + ₦1k delivery">
         
         <input type="hidden" id="editId" value="">
-        <button id="mainBtn" onclick="saveRecord('income')" class="btn-opay">INFLOW</button>
-        <button id="subBtn" onclick="saveRecord('deduct')" class="btn-opay" style="background: transparent; border: 1px solid var(--opay-red); color: var(--opay-red);">OUTFLOW</button>
+        <button id="mainBtn" onclick="saveRecord('income')" class="btn-opay">ADD INFLOW</button>
+        <button id="subBtn" onclick="saveRecord('deduct')" class="btn-opay" style="background: transparent; border: 1px solid var(--opay-red); color: var(--opay-red);">ADD OUTFLOW</button>
         <button id="cancelEdit" onclick="resetForm()" class="btn btn-sm btn-link text-white-50 w-100" style="display:none; text-decoration: none;">CANCEL EDIT</button>
 
         <div class="mt-auto pt-4">
+            <button onclick="shareWhatsApp()" class="btn btn-sm btn-success w-100 mb-2" style="background-color: #25D366; border: none; font-weight: 700; color: white;">SEND TO WHATSAPP</button>
             <button onclick="window.print()" class="btn btn-sm btn-outline-secondary w-100">PRINT FULL PAGE REPORT</button>
         </div>
     </div>
@@ -99,7 +104,7 @@
     <div class="main-content">
         <div class="stat-grid">
             <div class="stat-card card-add">
-                <span class="stat-label label-add">ADDITION</span>
+                <span class="stat-label label-add">ADDITIONS</span>
                 <div class="stat-value" id="uiInflow">₦0</div>
             </div>
             <div class="stat-card card-deduct">
@@ -108,10 +113,17 @@
             </div>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div class="btn-group">
-                <button id="btnMonth" class="btn btn-sm btn-dark" onclick="setView('month')">Month View</button>
-                <button id="btnAll" class="btn btn-sm btn-outline-dark text-white" onclick="setView('all')">All History</button>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="btn-group">
+                    <button id="btnMonth" class="btn btn-sm btn-dark" onclick="setView('month')">Month View</button>
+                    <button id="btnCustom" class="btn btn-sm btn-outline-dark text-white" onclick="setView('custom')">Month Span</button>
+                    <button id="btnAll" class="btn btn-sm btn-outline-dark text-white" onclick="setView('all')">All History</button>
+                </div>
+                <div id="customSpanBox" class="custom-span-box">
+                    <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-dim);">MONTHS:</span>
+                    <input type="number" id="monthCount" class="custom-span-input" min="1" max="120" value="3" onchange="render()" oninput="render()">
+                </div>
             </div>
             <div id="pickerContainer" class="d-flex gap-2">
                 <select id="monthPicker" class="input-custom mb-0" style="width:130px" onchange="render()"></select>
@@ -170,21 +182,28 @@
             render();
         }
 
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
         function saveRecord(type) {
             const amt = parseFloat(document.getElementById('amount').value);
             const reason = document.getElementById('reason').value.trim().toUpperCase() || "MISC";
-            const groupTag = document.getElementById('groupTag').value.trim().toUpperCase(); // Empty string if left blank
+            const note = document.getElementById('note').value.trim();
             const date = document.getElementById('manualDate').value;
             const editId = document.getElementById('editId').value;
-            
             if (!amt || !date) return;
-            
+
             if (editId) {
                 const idx = db.findIndex(i => i.id == editId);
-                db[idx] = { id: editId, amt, type, reason, groupTag, date };
+                if (idx !== -1) {
+                    db[idx] = { id: db[idx].id, amt, type, reason, note, date };
+                }
                 showToast("RECORD UPDATED");
             } else {
-                db.push({ id: Date.now(), amt, type, reason, groupTag, date });
+                db.push({ id: Date.now(), amt, type, reason, note, date });
                 showToast("RECORD ADDED");
             }
             localStorage.setItem('reg_flow_v23', JSON.stringify(db));
@@ -194,9 +213,10 @@
 
         function editRecord(id) {
             const item = db.find(i => i.id == id);
+            if (!item) return;
             document.getElementById('amount').value = item.amt;
             document.getElementById('reason').value = item.reason;
-            document.getElementById('groupTag').value = item.groupTag || '';
+            document.getElementById('note').value = item.note || '';
             document.getElementById('manualDate').value = item.date;
             document.getElementById('editId').value = item.id;
             document.getElementById('mainBtn').innerText = "UPDATE INFLOW";
@@ -208,7 +228,7 @@
         function resetForm() {
             document.getElementById('amount').value = '';
             document.getElementById('reason').value = '';
-            document.getElementById('groupTag').value = '';
+            document.getElementById('note').value = '';
             document.getElementById('editId').value = '';
             document.getElementById('mainBtn').innerText = "ADD INFLOW";
             document.getElementById('subBtn').innerText = "ADD OUTFLOW";
@@ -230,70 +250,77 @@
             setTimeout(() => t.className = "", 3000);
         }
 
+        function getFilteredRecords(selMonth, selYear) {
+            const rawCount = parseInt(document.getElementById('monthCount').value, 10);
+            const spanMonths = Number.isFinite(rawCount) && rawCount > 0 ? rawCount : 1;
+            const endIndex = selYear * 12 + selMonth;
+            const startIndex = endIndex - (spanMonths - 1);
+
+            return db.filter(i => {
+                if (currentView === 'all') return true;
+                const parts = i.date.split('-');
+                const y = parseInt(parts[0], 10);
+                const m = parseInt(parts[1], 10) - 1;
+                if (currentView === 'month') {
+                    return y === selYear && m === selMonth;
+                }
+                const recIndex = y * 12 + m;
+                return recIndex >= startIndex && recIndex <= endIndex;
+            }).sort((a, b) => a.date.localeCompare(b.date) || Number(a.id) - Number(b.id));
+        }
+
+        function getRangeLabel(selMonth, selYear) {
+            if (currentView === 'all') return 'ALL YEARLY HISTORY';
+            if (currentView === 'month') return `${months[selMonth]} ${selYear}`;
+            const rawCount = parseInt(document.getElementById('monthCount').value, 10);
+            const spanMonths = Number.isFinite(rawCount) && rawCount > 0 ? rawCount : 1;
+            const endIndex = selYear * 12 + selMonth;
+            const startIndex = endIndex - (spanMonths - 1);
+            const startYear = Math.floor(startIndex / 12);
+            const startMonth = ((startIndex % 12) + 12) % 12;
+            const labelWord = spanMonths === 1 ? 'MONTH' : 'MONTHS';
+            return `${spanMonths} ${labelWord} (${months[startMonth]} ${startYear} - ${months[selMonth]} ${selYear})`;
+        }
+
         function render() {
             const selMonth = parseInt(document.getElementById('monthPicker').value);
             const selYear = parseInt(document.getElementById('yearPicker').value);
-            
-            const filtered = db.filter(i => {
-                if (currentView === 'all') return true;
-                const parts = i.date.split('-'); 
-                return (parseInt(parts[0]) === selYear && (parseInt(parts[1]) - 1) === selMonth);
-            }).sort((a,b) => new Date(a.date) - new Date(b.date));
+            const filtered = getFilteredRecords(selMonth, selYear);
 
             let html = ''; let pBody = ''; let tin = 0; let tout = 0;
             const grouped = {};
 
             filtered.forEach(i => {
                 i.type === 'income' ? tin += i.amt : tout += i.amt;
-                
-                let timeKey;
-                if (currentView === 'all') {
-                    const parts = i.date.split('-');
-                    timeKey = months[parseInt(parts[1]) - 1] + " " + parts[0];
+                const parts = i.date.split('-');
+                let key;
+                if (currentView === 'month') {
+                    const day = parseInt(parts[2], 10);
+                    key = "WEEK " + (day <= 7 ? 1 : day <= 14 ? 2 : day <= 21 ? 3 : 4);
                 } else {
-                    const day = parseInt(i.date.split('-')[2]);
-                    timeKey = "WEEK " + (day <= 7 ? 1 : day <= 14 ? 2 : day <= 21 ? 3 : 4);
+                    key = months[parseInt(parts[1], 10) - 1] + " " + parts[0];
                 }
 
-                if (!grouped[timeKey]) grouped[timeKey] = { ungrouped: [], groups: {} };
-                
-                if (i.groupTag) {
-                    if (!grouped[timeKey].groups[i.groupTag]) grouped[timeKey].groups[i.groupTag] = [];
-                    grouped[timeKey].groups[i.groupTag].push(i);
-                } else {
-                    grouped[timeKey].ungrouped.push(i);
-                }
+                if (!grouped[key]) grouped[key] = [];
+                grouped[key].push(i);
             });
 
             document.getElementById('uiInflow').innerText = '₦' + tin.toLocaleString();
             document.getElementById('uiOutflow').innerText = '₦' + tout.toLocaleString();
 
-            Object.keys(grouped).forEach(timeHeader => {
-                html += `<div class="group-header">${timeHeader}</div>`;
-                pBody += `<div class="group-label-print">${timeHeader}</div>`;
+            Object.keys(grouped).forEach(header => {
+                html += `<div class="group-header">${header}</div>`;
+                pBody += `<div class="group-label-print">${header}</div><table class="p-table"><thead><tr><th style="width:16%">Date</th><th>Description & Breakdown</th><th style="width:20%; text-align:right">Amount</th></tr></thead><tbody>`;
+                grouped[header].forEach(i => {
+                    const safeReason = escapeHtml(i.reason);
+                    const safeNote = i.note ? escapeHtml(i.note) : '';
+                    const noteUi = safeNote ? `<div class="tx-note">↳ ${safeNote}</div>` : '';
+                    const notePrint = safeNote ? `<span class="p-subnote">↳ ${safeNote}</span>` : '';
 
-                // Render Ungrouped / Standard Items First
-                if (grouped[timeHeader].ungrouped.length > 0) {
-                    pBody += `<table class="p-table"><thead><tr><th>Date</th><th>Description</th><th style="text-align:right">Amount</th></tr></thead><tbody>`;
-                    grouped[timeHeader].ungrouped.forEach(i => {
-                        html += `<div class="tx-item"><div><strong>${i.reason}</strong><br><small class="text-dim">${i.date}</small></div><div class="d-flex align-items-center"><span class="${i.type === 'income' ? 'text-success' : 'text-danger'} fw-800">₦${i.amt.toLocaleString()}</span><div class="no-print ms-3"><button class="btn btn-sm text-white" onclick="editRecord(${i.id})">✎</button><button class="btn btn-sm text-danger" onclick="deleteRecord(${i.id})">✕</button></div></div></div>`;
-                        pBody += `<tr><td>${i.date}</td><td>${i.reason}</td><td style="text-align:right" class="${i.type === 'income' ? 'text-in' : 'text-out'}">₦${i.amt.toLocaleString()}</td></tr>`;
-                    });
-                    pBody += `</tbody></table>`;
-                }
-
-                // Render Grouped Sub-categories
-                Object.keys(grouped[timeHeader].groups).forEach(subHeader => {
-                    html += `<div class="subgroup-header">↳ ${subHeader}</div>`;
-                    pBody += `<div class="subgroup-label-print">Group: ${subHeader}</div><table class="p-table"><thead><tr><th>Date</th><th>Description</th><th style="text-align:right">Amount</th></tr></thead><tbody>`;
-
-                    grouped[timeHeader].groups[subHeader].forEach(i => {
-                        html += `<div class="tx-item"><div><strong>${i.reason}</strong><br><small class="text-dim">${i.date}</small></div><div class="d-flex align-items-center"><span class="${i.type === 'income' ? 'text-success' : 'text-danger'} fw-800">₦${i.amt.toLocaleString()}</span><div class="no-print ms-3"><button class="btn btn-sm text-white" onclick="editRecord(${i.id})">✎</button><button class="btn btn-sm text-danger" onclick="deleteRecord(${i.id})">✕</button></div></div></div>`;
-                        pBody += `<tr><td>${i.date}</td><td>${i.reason}</td><td style="text-align:right" class="${i.type === 'income' ? 'text-in' : 'text-out'}">₦${i.amt.toLocaleString()}</td></tr>`;
-                    });
-
-                    pBody += `</tbody></table>`;
+                    html += `<div class="tx-item"><div><strong>${safeReason}</strong><br><small class="text-dim">${i.date}</small>${noteUi}</div><div class="d-flex align-items-center"><span class="${i.type === 'income' ? 'text-success' : 'text-danger'} fw-800">₦${i.amt.toLocaleString()}</span><div class="no-print ms-3"><button class="btn btn-sm text-white" onclick="editRecord(${i.id})">✎</button><button class="btn btn-sm text-danger" onclick="deleteRecord(${i.id})">✕</button></div></div></div>`;
+                    pBody += `<tr><td>${i.date}</td><td><strong>${safeReason}</strong>${notePrint}</td><td style="text-align:right" class="${i.type === 'income' ? 'text-in' : 'text-out'}">₦${i.amt.toLocaleString()}</td></tr>`;
                 });
+                pBody += `</tbody></table>`;
             });
 
             document.getElementById('logContainer').innerHTML = html || '<p class="text-center py-5 text-white-50">No Records Found</p>';
@@ -302,16 +329,35 @@
             document.getElementById('pOut').innerText = '₦' + tout.toLocaleString();
             document.getElementById('pNet').innerText = '₦' + (tin - tout).toLocaleString();
             document.getElementById('pTimestamp').innerText = new Date().toLocaleString();
-            document.getElementById('pRangeLabel').innerText = currentView === 'all' ? 'ALL YEARLY HISTORY' : months[selMonth] + " " + selYear;
+            document.getElementById('pRangeLabel').innerText = getRangeLabel(selMonth, selYear);
         }
 
-        function setView(v) { 
-            currentView = v; 
+        function shareWhatsApp() {
+            const selMonth = parseInt(document.getElementById('monthPicker').value);
+            const selYear = parseInt(document.getElementById('yearPicker').value);
+            const filtered = getFilteredRecords(selMonth, selYear);
+            if (filtered.length === 0) return alert("No records!");
+            let tin = 0, tout = 0;
+            filtered.forEach(i => i.type === 'income' ? tin += i.amt : tout += i.amt);
+            const heading = getRangeLabel(selMonth, selYear).toUpperCase();
+            let msg = `*REPORT: ${heading}*\n---\n✅ In: ₦${tin.toLocaleString()}\n🔻 Out: ₦${tout.toLocaleString()}\n💰 Net: ₦${(tin - tout).toLocaleString()}\n---\n`;
+            filtered.slice(-10).forEach(i => {
+                const notePart = i.note ? ` _(${i.note})_` : '';
+                msg += `${i.type === 'income' ? '📈' : '📉'} ${i.date}: ₦${i.amt.toLocaleString()} (${i.reason})${notePart}\n`;
+            });
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function setView(v) {
+            currentView = v;
             document.getElementById('btnMonth').className = v === 'month' ? "btn btn-sm btn-dark" : "btn btn-sm btn-outline-dark text-white";
+            document.getElementById('btnCustom').className = v === 'custom' ? "btn btn-sm btn-dark" : "btn btn-sm btn-outline-dark text-white";
             document.getElementById('btnAll').className = v === 'all' ? "btn btn-sm btn-dark" : "btn btn-sm btn-outline-dark text-white";
-            document.getElementById('pickerContainer').style.opacity = v === 'all' ? "0.3" : "1";
-            document.getElementById('pickerContainer').style.pointerEvents = v === 'all' ? "none" : "auto";
-            render(); 
+            document.getElementById('customSpanBox').className = v === 'custom' ? "custom-span-box active" : "custom-span-box";
+            const disablePickers = v === 'all';
+            document.getElementById('pickerContainer').style.opacity = disablePickers ? "0.3" : "1";
+            document.getElementById('pickerContainer').style.pointerEvents = disablePickers ? "none" : "auto";
+            render();
         }
         init();
     </script>

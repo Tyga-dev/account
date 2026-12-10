@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Regulator Flow | V30 Pro</title>
+    <title>Regulator Flow | V29 Pro</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -26,21 +26,11 @@
         .label { font-size: 0.7rem; font-weight: 700; color: var(--text-dim); text-transform: uppercase; margin-bottom: 5px; display: block; }
         .input-custom { background: #111; border: 1px solid #333; color: white; border-radius: 10px; padding: 12px; width: 100%; margin-bottom: 15px; font-size: 0.9rem; outline: none; }
         .input-custom:focus { border-color: var(--opay-teal); }
-
-        .group-toggle-row { display: flex; align-items: center; gap: 10px; background: #111; border: 1px solid #333; border-radius: 10px; padding: 11px 12px; margin-bottom: 12px; cursor: pointer; user-select: none; }
-        .group-toggle-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--opay-teal); cursor: pointer; }
-        .group-toggle-text { font-size: 0.85rem; font-weight: 700; color: #fff; }
-        #groupInputWrapper { display: none; }
-        #groupInputWrapper.active { display: block; }
-
         .btn-opay { background: var(--opay-teal); color: #000; font-weight: 800; border: none; border-radius: 10px; padding: 14px; width: 100%; margin-bottom: 10px; cursor: pointer; }
         .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: #111; border-radius: 15px; margin-bottom: 10px; border: 1px solid #222; }
+        .tx-group-tag { display: inline-block; background: #1c1c1c; border: 1px solid #333; color: var(--opay-teal); font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; padding: 2px 8px; border-radius: 6px; margin-left: 6px; vertical-align: middle; }
         .tx-note { color: #b5b5b5; font-size: 0.78rem; margin-top: 4px; font-style: italic; }
-
         .group-header { font-weight: 800; color: var(--opay-teal); margin-top: 25px; margin-bottom: 10px; font-size: 0.85rem; letter-spacing: 1px; border-left: 3px solid var(--opay-teal); padding-left: 10px; text-transform: uppercase; }
-        .expense-group-card { background: #0e0e0e; border: 1px solid #262626; border-left: 3px solid var(--opay-teal); border-radius: 16px; padding: 14px 16px 8px; margin-bottom: 14px; }
-        .expense-group-title { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--opay-teal); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #1e1e1e; }
-        .expense-group-card .tx-item { background: #151515; border-color: #222; margin-bottom: 8px; }
 
         .custom-span-box { display: none; align-items: center; gap: 6px; background: #141414; border: 1px solid #333; border-radius: 10px; padding: 4px 10px; }
         .custom-span-box.active { display: inline-flex; }
@@ -66,12 +56,11 @@
             .p-header { border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: flex-end; }
             .p-summary-wrapper { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 30px; }
             .p-box { border: 1px solid #000; padding: 12px; background: #f9f9f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .p-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+            .p-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
             .p-table th { background: #f0f0f0 !important; border: 1px solid #000; padding: 8px; text-align: left; font-size: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .p-table td { border: 1px solid #eee; padding: 8px; font-size: 12px; vertical-align: top; }
             .p-subnote { display: block; color: #555; font-size: 11px; margin-top: 3px; font-style: italic; }
             .group-label-print { background: #000 !important; color: #fff !important; padding: 5px 12px; font-weight: bold; font-size: 13px; margin-top: 20px; display: inline-block; -webkit-print-color-adjust: exact; print-color-adjust: exact; text-transform: uppercase; }
-            .p-subgroup-title { background: #eaeaea !important; border-left: 4px solid #000; padding: 5px 10px; font-weight: bold; font-size: 12px; margin: 12px 0 6px; text-transform: uppercase; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .text-in { color: #008f68 !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .text-out { color: #d63031 !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
@@ -95,24 +84,15 @@
 
         <label class="label">Date</label>
         <input type="date" id="manualDate" class="input-custom">
-        <label class="label">Reason / Item</label>
-        <input type="text" id="reason" class="input-custom" placeholder="e.g. MONEY FOR PEN">
-
-        <label class="group-toggle-row" for="hasGroupToggle">
-            <input type="checkbox" id="hasGroupToggle" onchange="toggleGroupInput()">
-            <span class="group-toggle-text">Put in a Group</span>
-        </label>
-
-        <div id="groupInputWrapper">
-            <label class="label">Group Name</label>
-            <input type="text" id="groupName" class="input-custom" list="groupSuggestions" placeholder="e.g. PRINTING EXPENSES">
-            <datalist id="groupSuggestions"></datalist>
-        </div>
-
+        <label class="label">Reason</label>
+        <input type="text" id="reason" class="input-custom" placeholder="DESCRIPTION">
+        <label class="label">Group (Optional)</label>
+        <input type="text" id="groupName" class="input-custom" list="groupSuggestions" placeholder="e.g. PERSONAL, BUSINESS, SCHOOL">
+        <datalist id="groupSuggestions"></datalist>
         <label class="label">Amount (₦)</label>
         <input type="number" id="amount" class="input-custom" placeholder="0.00">
         <label class="label">Note / Cost Breakdown (Optional)</label>
-        <input type="text" id="note" class="input-custom" placeholder="e.g. 3 pens @ ₦200 each">
+        <input type="text" id="note" class="input-custom" placeholder="e.g. 2x items @ ₦5k + ₦1k delivery">
         
         <input type="hidden" id="editId" value="">
         <button id="mainBtn" onclick="saveRecord('income')" class="btn-opay">ADD INFLOW</button>
@@ -132,6 +112,229 @@
             </div>
             <div class="stat-card card-deduct">
                 <span class="stat-label label-deduct">DEDUCTIONS</span>
+                <div class="stat-value" id="uiOutflow">₦0</div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="btn-group">
+                    <button id="btnMonth" class="btn btn-sm btn-dark" onclick="setView('month')">Month View</button>
+                    <button id="btnCustom" class="btn btn-sm btn-outline-dark text-white" onclick="setView('custom')">Month Span</button>
+                    <button id="btnAll" class="btn btn-sm btn-outline-dark text-white" onclick="setView('all')">All History</button>
+                </div>
+                <div id="customSpanBox" class="custom-span-box">
+                    <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-dim);">MONTHS:</span>
+                    <input type="number" id="monthCount" class="custom-span-input" min="1" max="120" value="3" onchange="render()" oninput="render()">
+                </div>
+            </div>
+            <div id="pickerContainer" class="d-flex gap-2">
+                <select id="monthPicker" class="input-custom mb-0" style="width:130px" onchange="render()"></select>
+                <select id="yearPicker" class="input-custom mb-0" style="width:100px" onchange="render()"></select>
+            </div>
+        </div>
+        <div id="logContainer"></div>
+    </div>
+
+    <div id="printArea">
+        <div class="p-header">
+            <div>
+                <h1 style="margin:0; font-weight: 800;">FINANCIAL REPORT</h1>
+                <p style="margin:0; text-transform: uppercase; letter-spacing: 1px;" id="pRangeLabel"></p>
+            </div>
+            <div style="text-align: right; font-size: 12px;">
+                <strong>TIMESTAMP:</strong> <br> <span id="pTimestamp"></span>
+            </div>
+        </div>
+        <div class="p-summary-wrapper">
+            <div class="p-box"><small>TOTAL INFLOW</small><br><strong class="text-in" style="font-size: 20px;" id="pIn"></strong></div>
+            <div class="p-box"><small>TOTAL OUTFLOW</small><br><strong class="text-out" style="font-size: 20px;" id="pOut"></strong></div>
+            <div class="p-box" style="border-left: 5px solid #000;"><small>NET BALANCE</small><br><strong style="font-size: 20px;" id="pNet"></strong></div>
+        </div>
+        <div id="pLogBody"></div>
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('reg_flow_v23')) || [];
+        let currentView = 'month';
+        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+        function init() {
+            const now = new Date();
+            const mPicker = document.getElementById('monthPicker');
+            months.forEach((name, i) => {
+                let opt = document.createElement('option');
+                opt.value = i; opt.innerText = name;
+                if(i === now.getMonth()) opt.selected = true;
+                mPicker.appendChild(opt);
+            });
+
+            const yPicker = document.getElementById('yearPicker');
+            for(let y = 2024; y <= 2027; y++) {
+                let opt = document.createElement('option');
+                opt.value = y; opt.innerText = y;
+                if(y === now.getFullYear()) opt.selected = true;
+                yPicker.appendChild(opt);
+            }
+
+            document.getElementById('manualDate').valueAsDate = now;
+            setInterval(() => {
+                document.getElementById('clock').innerText = new Date().toLocaleTimeString();
+                document.getElementById('liveDay').innerText = new Date().toDateString();
+            }, 1000);
+            refreshGroupSuggestions();
+            render();
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        function refreshGroupSuggestions() {
+            const dl = document.getElementById('groupSuggestions');
+            const uniqueGroups = [...new Set(db.map(i => (i.group || '').trim().toUpperCase()).filter(Boolean))];
+            dl.innerHTML = uniqueGroups.map(g => `<option value="${escapeHtml(g)}"></option>`).join('');
+        }
+
+        function saveRecord(type) {
+            const amt = parseFloat(document.getElementById('amount').value);
+            const reason = document.getElementById('reason').value.trim().toUpperCase() || "MISC";
+            const group = document.getElementById('groupName').value.trim().toUpperCase();
+            const note = document.getElementById('note').value.trim();
+            const date = document.getElementById('manualDate').value;
+            const editId = document.getElementById('editId').value;
+            if (!amt || !date) return;
+
+            if (editId) {
+                const idx = db.findIndex(i => i.id == editId);
+                if (idx !== -1) {
+                    db[idx] = { id: db[idx].id, amt, type, reason, group, note, date };
+                }
+                showToast("RECORD UPDATED");
+            } else {
+                db.push({ id: Date.now(), amt, type, reason, group, note, date });
+                showToast("RECORD ADDED");
+            }
+            localStorage.setItem('reg_flow_v23', JSON.stringify(db));
+            refreshGroupSuggestions();
+            resetForm();
+            render();
+        }
+
+        function editRecord(id) {
+            const item = db.find(i => i.id == id);
+            if (!item) return;
+            document.getElementById('amount').value = item.amt;
+            document.getElementById('reason').value = item.reason;
+            document.getElementById('groupName').value = item.group || '';
+            document.getElementById('note').value = item.note || '';
+            document.getElementById('manualDate').value = item.date;
+            document.getElementById('editId').value = item.id;
+            document.getElementById('mainBtn').innerText = "UPDATE INFLOW";
+            document.getElementById('subBtn').innerText = "UPDATE OUTFLOW";
+            document.getElementById('cancelEdit').style.display = "block";
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function resetForm() {
+            document.getElementById('amount').value = '';
+            document.getElementById('reason').value = '';
+            document.getElementById('groupName').value = '';
+            document.getElementById('note').value = '';
+            document.getElementById('editId').value = '';
+            document.getElementById('mainBtn').innerText = "ADD INFLOW";
+            document.getElementById('subBtn').innerText = "ADD OUTFLOW";
+            document.getElementById('cancelEdit').style.display = "none";
+        }
+
+        function deleteRecord(id) {
+            if(confirm("Confirm Deletion?")) {
+                db = db.filter(i => i.id != id);
+                localStorage.setItem('reg_flow_v23', JSON.stringify(db));
+                refreshGroupSuggestions();
+                render();
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            t.innerText = msg;
+            t.className = "show";
+            setTimeout(() => t.className = "", 3000);
+        }
+
+        function getFilteredRecords(selMonth, selYear) {
+            const rawCount = parseInt(document.getElementById('monthCount').value, 10);
+            const spanMonths = Number.isFinite(rawCount) && rawCount > 0 ? rawCount : 1;
+            const endIndex = selYear * 12 + selMonth;
+            const startIndex = endIndex - (spanMonths - 1);
+
+            return db.filter(i => {
+                if (currentView === 'all') return true;
+                const parts = i.date.split('-');
+                const y = parseInt(parts[0], 10);
+                const m = parseInt(parts[1], 10) - 1;
+                if (currentView === 'month') {
+                    return y === selYear && m === selMonth;
+                }
+                const recIndex = y * 12 + m;
+                return recIndex >= startIndex && recIndex <= endIndex;
+            }).sort((a, b) => a.date.localeCompare(b.date) || Number(a.id) - Number(b.id));
+        }
+
+        function getRangeLabel(selMonth, selYear) {
+            if (currentView === 'all') return 'ALL YEARLY HISTORY';
+            if (currentView === 'month') return `${months[selMonth]} ${selYear}`;
+            const rawCount = parseInt(document.getElementById('monthCount').value, 10);
+            const spanMonths = Number.isFinite(rawCount) && rawCount > 0 ? rawCount : 1;
+            const endIndex = selYear * 12 + selMonth;
+            const startIndex = endIndex - (spanMonths - 1);
+            const startYear = Math.floor(startIndex / 12);
+            const startMonth = ((startIndex % 12) + 12) % 12;
+            const labelWord = spanMonths === 1 ? 'MONTH' : 'MONTHS';
+            return `${spanMonths} ${labelWord} (${months[startMonth]} ${startYear} - ${months[selMonth]} ${selYear})`;
+        }
+
+        function render() {
+            const selMonth = parseInt(document.getElementById('monthPicker').value);
+            const selYear = parseInt(document.getElementById('yearPicker').value);
+            const filtered = getFilteredRecords(selMonth, selYear);
+
+            let html = ''; let pBody = ''; let tin = 0; let tout = 0;
+            const grouped = {};
+
+            filtered.forEach(i => {
+                i.type === 'income' ? tin += i.amt : tout += i.amt;
+                const parts = i.date.split('-');
+                let key;
+                if (currentView === 'month') {
+                    const day = parseInt(parts[2], 10);
+                    key = "WEEK " + (day <= 7 ? 1 : day <= 14 ? 2 : day <= 21 ? 3 : 4);
+                } else {
+                    key = months[parseInt(parts[1], 10) - 1] + " " + parts[0];
+                }
+
+                if (!grouped[key]) grouped[key] = [];
+                grouped[key].push(i);
+            });
+
+            document.getElementById('uiInflow').innerText = '₦' + tin.toLocaleString();
+            document.getElementById('uiOutflow').innerText = '₦' + tout.toLocaleString();
+
+            Object.keys(grouped).forEach(header => {
+                html += `<div class="group-header">${header}</div>`;
+                pBody += `<div class="group-label-print">${header}</div><table class="p-table"><thead><tr><th style="width:15%">Date</th><th style="width:16%">Group</th><th>Description & Breakdown</th><th style="width:20%; text-align:right">Amount</th></tr></thead><tbody>`;
+                grouped[header].forEach(i => {
+                    const safeReason = escapeHtml(i.reason);
+                    const safeGroup = i.group ? escapeHtml(i.group) : '';
+                    const safeNote = i.note ? escapeHtml(i.note) : '';
+                    const groupBadge = safeGroup ? `<span class="tx-group-tag">${safeGroup}</span>` : '';
+                    const noteUi = safeNote ? `<div class="tx-note">↳ ${safeNote}</div>` : '';
+                    const notePrint = safeNote ? `<span class="p-subnote">↳ ${safeNote}</span>` : '';
+
+                    html +-label label-deduct">DEDUCTIONS</span>
                 <div class="stat-value" id="uiOutflow">₦0</div>
             </div>
         </div>

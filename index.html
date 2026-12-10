@@ -350,4 +350,91 @@
             const endIndex = selYear * 12 + selMonth;
             const startIndex = endIndex - (spanMonths - 1);
             const startYear = Math.floor(startIndex / 12);
+                        const startMonth = ((startIndex % 12) + 12) % 12;
+            const labelWord = spanMonths === 1 ? 'MONTH' : 'MONTHS';
+            return `${spanMonths} ${labelWord} (${months[startMonth]} ${startYear} - ${months[selMonth]} ${selYear})`;
+        }
+
+        function render() {
+            const selMonth = parseInt(document.getElementById('monthPicker').value);
+            const selYear = parseInt(document.getElementById('yearPicker').value);
+            const filtered = getFilteredRecords(selMonth, selYear);
+
+            let html = ''; let pBody = ''; let tin = 0; let tout = 0;
+            const grouped = {};
+
+            filtered.forEach(i => {
+                i.type === 'income' ? tin += i.amt : tout += i.amt;
+                const parts = i.date.split('-');
+                let key;
+                if (currentView === 'month') {
+                    const day = parseInt(parts[2], 10);
+                    key = "WEEK " + (day <= 7 ? 1 : day <= 14 ? 2 : day <= 21 ? 3 : 4);
+                } else {
+                    key = months[parseInt(parts[1], 10) - 1] + " " + parts[0];
+                }
+
+                if (!grouped[key]) grouped[key] = [];
+                grouped[key].push(i);
+            });
+
+            document.getElementById('uiInflow').innerText = money(tin);
+            document.getElementById('uiOutflow').innerText = money(tout);
+
+            Object.keys(grouped).forEach(header => {
+                html += `<div class="group-header">${header}</div>`;
+                pBody += `<div class="group-label-print">${header}</div><table class="p-table"><thead><tr><th style="width:16%">Date</th><th>Description & Breakdown</th><th style="width:20%; text-align:right">Amount</th></tr></thead><tbody>`;
+                grouped[header].forEach(i => {
+                    const safeReason = escapeHtml(i.reason);
+                    const safeNote = i.note ? escapeHtml(i.note) : '';
+                    const noteUi = safeNote ? `<div class="tx-note">↳ ${safeNote}</div>` : '';
+                    const notePrint = safeNote ? `<span class="p-subnote">↳ ${safeNote}</span>` : '';
+
+                    html += `<div class="tx-item"><div><strong>${safeReason}</strong><br><small class="text-dim">${i.date}</small>${noteUi}</div><div class="d-flex align-items-center"><span class="${i.type === 'income' ? 'text-success' : 'text-danger'} fw-800">${money(i.amt)}</span><div class="no-print ms-3"><button class="btn btn-sm text-white" onclick="editRecord(${i.id})">✎</button><button class="btn btn-sm text-danger" onclick="deleteRecord(${i.id})">✕</button></div></div></div>`;
+                    pBody += `<tr><td>${i.date}</td><td><strong>${safeReason}</strong>${notePrint}</td><td style="text-align:right" class="${i.type === 'income' ? 'text-in' : 'text-out'}">${money(i.amt)}</td></tr>`;
+                });
+                pBody += `</tbody></table>`;
+            });
+
+            document.getElementById('logContainer').innerHTML = html || '<p class="text-center py-5 text-white-50">No Records Found</p>';
+            document.getElementById('pLogBody').innerHTML = pBody;
+            document.getElementById('pIn').innerText = money(tin);
+            document.getElementById('pOut').innerText = money(tout);
+            document.getElementById('pNet').innerText = money(tin - tout);
+            document.getElementById('pTimestamp').innerText = new Date().toLocaleString();
+            document.getElementById('pRangeLabel').innerText = getRangeLabel(selMonth, selYear);
+        }
+
+        function shareWhatsApp() {
+            const selMonth = parseInt(document.getElementById('monthPicker').value);
+            const selYear = parseInt(document.getElementById('yearPicker').value);
+            const filtered = getFilteredRecords(selMonth, selYear);
+            if (filtered.length === 0) return alert("No records!");
+            let tin = 0, tout = 0;
+            filtered.forEach(i => i.type === 'income' ? tin += i.amt : tout += i.amt);
+            const heading = getRangeLabel(selMonth, selYear).toUpperCase();
+            let msg = `*REPORT: ${heading}*\n---\n✅ In: ${money(tin)}\n🔻 Out: ${money(tout)}\n💰 Net: ${money(tin - tout)}\n---\n`;
+            if (filtered.length > 10) msg += `Latest 10 of ${filtered.length} records:\n`;
+            filtered.slice(-10).forEach(i => {
+                const notePart = i.note ? ` _(${i.note})_` : '';
+                msg += `${i.type === 'income' ? '📈' : '📉'} ${i.date}: ${money(i.amt)} (${i.reason})${notePart}\n`;
+            });
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function setView(v) {
+            currentView = v;
+            document.getElementById('btnMonth').className = v === 'month' ? "btn btn-sm btn-dark" : "btn btn-sm btn-outline-dark text-white";
+            document.getElementById('btnCustom').className = v === 'custom' ? "btn btn-sm btn-dark" : "btn btn-sm btn-outline-dark text-white";
+            document.getElementById('btnAll').className = v === 'all' ? "btn btn-sm btn-dark" : "btn btn-sm btn-outline-dark text-white";
+            document.getElementById('customSpanBox').className = v === 'custom' ? "custom-span-box active" : "custom-span-box";
+            const disablePickers = v === 'all';
+            document.getElementById('pickerContainer').style.opacity = disablePickers ? "0.3" : "1";
+            document.getElementById('pickerContainer').style.pointerEvents = disablePickers ? "none" : "auto";
+            render();
+        }
+        init();
+    </script>
+</body>
+</html>
             

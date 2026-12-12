@@ -33,7 +33,9 @@
         .group-header { font-weight: 800; color: var(--opay-teal); margin-top: 25px; margin-bottom: 10px; font-size: 0.85rem; letter-spacing: 1px; border-left: 3px solid var(--opay-teal); padding-left: 10px; text-transform: uppercase; }
 
         .custom-span-box { display: none; align-items: center; gap: 6px; background: #141414; border: 1px solid #333; border-radius: 10px; padding: 4px 10px; }
-        .custom-span-box.active { display: inline-flex; }
+        .custom-span-box.active { display: flex; flex-wrap: wrap; max-width: 100%; }
+        .month-chip { background: #111; border: 1px solid #333; color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 0.8rem; cursor: pointer; }
+        .month-chip.on { background: var(--opay-teal); color: #000; border-color: var(--opay-teal); font-weight: 700; }
         .custom-span-input { width: 58px; background: transparent; border: none; color: var(--opay-teal); font-weight: 800; font-size: 0.85rem; text-align: center; outline: none; padding: 2px; }
 
         .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
@@ -138,6 +140,213 @@
                     <button id="btnAll" class="btn btn-sm btn-outline-dark text-white" onclick="setView('all')">All History</button>
                 </div>
                 <div id="customSpanBox" class="custom-span-box">
+                    <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-dim); width: 100%;">TAP MONTHS TO INCLUDE (change the year to add months from other years):</span>
+                    <div id="monthChips" class="d-flex flex-wrap gap-1"></div>
+                    <button class="btn btn-sm text-white-50" onclick="clearMonths()">Clear</button>
+                </div>
+            </div>
+            <div id="pickerContainer" class="d-flex gap-2">
+                <select id="monthPicker" class="input-custom mb-0" style="width:130px" onchange="render()"></select>
+                <select id="yearPicker" class="input-custom mb-0" style="width:100px" onchange="render()"></select>
+            </div>
+        </div>
+        <div id="logContainer"></div>
+    </div>
+
+    <div id="printArea">
+        <div class="p-header">
+            <div>
+                <h1 id="pTitle" style="margin:0; font-weight: 800; text-transform: uppercase;">FINANCIAL REPORT</h1>
+                <p style="margin:0; text-transform: uppercase; letter-spacing: 1px;" id="pRangeLabel"></p>
+            </div>
+            <div style="text-align: right; font-size: 12px;">
+                <strong>TIMESTAMP:</strong> <br> <span id="pTimestamp"></span>
+            </div>
+        </div>
+        <div class="p-summary-wrapper">
+            <div class="p-box"><small>TOTAL INFLOW</small><br><strong class="text-in" style="font-size: 20px;" id="pIn"></strong></div>
+            <div class="p-box"><small>TOTAL OUTFLOW</small><br><strong class="text-out" style="font-size: 20px;" id="pOut"></strong></div>
+            <div class="p-box" style="border-left: 5px solid #000;"><small>NET BALANCE</small><br><strong style="font-size: 20px;" id="pNet"></strong></div>
+        </div>
+        <div id="pLogBody"></div>
+    </div>
+
+    <script>
+        const STORE_KEY = 'reg_flow_v23';
+        let storageBroken = false;
+        let db = loadRecords();
+        let currentView = 'month';
+        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+        function loadRecords() {
+            try {
+                const data = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+                if (!Array.isArray(data)) throw new Error('bad data');
+                storageBroken = false;
+                return data;
+            } catch (e) {
+                storageBroken = true;
+                return [];
+            }
+        }
+
+        function persist(next) {
+            if (storageBroken) { alert("Saved records could not be read, so nothing was changed."); return false; }
+            try {
+                localStorage.setItem(STORE_KEY, JSON.stringify(next));
+            } catch (e) {
+                alert("Could not save. Browser storage is full or blocked.");
+                return false;
+            }
+            db = next;
+            return true;
+        }
+
+        function todayLocal() {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        }
+
+        function money(n) {
+            const v = Math.round(n * 100) / 100;
+            return (v < 0 ? '-₦' : '₦') + Math.abs(v).toLocaleString('en-NG', { maximumFractionDigits: 2 });
+        }
+
+        function ensureYear(year) {
+            const picker = document.getElementById('yearPicker');
+            const years = Array.from(picker.options, o => Number(o.value));
+            if (years.includes(year)) return;
+            const opt = new Option(year, year);
+            const next = years.findIndex(y => y > year);
+            picker.add(opt, next === -1 ? null : picker.options[next]);
+        }
+
+        function init() {
+            const now = new Date();
+            const mPicker = document.getElementById('monthPicker');
+            months.forEach((name, i) => {
+                let opt = document.createElement('option');
+                opt.value = i; opt.innerText = name;
+                if(i === now.getMonth()) opt.selected = true;
+                mPicker.appendChild(opt);
+            });
+
+            const yPicker = document.getElementById('yearPicker');
+            const thisYear = now.getFullYear();
+            for (let y = 2024; y <= thisYear + 1; y++) yPicker.add(new Option(y, y));
+            db.forEach(i => ensureYear(Number(i.date.slice(0, 4))));
+            yPicker.value = thisYear;
+
+            document.getElementById('manualDate').value = todayLocal();
+            setInterval(() => {
+                document.getElementById('clock').innerText = new Date().toLocaleTimeString();
+                document.getElementById('liveDay').innerText = new Date().toDateString();
+            }, 1000);
+            render();
+            window.addEventListener('beforeprint', render);
+            window.addEventListener('storage', () => { db = loadRecords(); render(); });
+            if (storageBroken) alert("Saved records could not be read. They have been left untouched.");
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        function saveRecord(type) {
+            const amt = parseFloat(document.getElementById('amount').value);
+            const reason = document.getElementById('reason').value.trim().toUpperCase() || "MISC";
+            const note = document.getElementById('note').value.trim();
+            const date = document.getElementById('manualDate').value;
+            const editId = document.getElementById('editId').value;
+            if (!(amt > 0)) return alert("Enter an amount greater than 0.");
+            if (!date) return alert("Pick a date.");
+
+            const next = db.slice();
+            const idx = editId ? next.findIndex(i => i.id == editId) : -1;
+            if (idx !== -1) {
+                next[idx] = { id: next[idx].id, amt, type, reason, note, date };
+            } else {
+                next.push({ id: Date.now(), amt, type, reason, note, date });
+            }
+            if (!persist(next)) return;
+            showToast(idx !== -1 ? "RECORD UPDATED" : "RECORD ADDED");
+
+            // show the month the record was saved into
+            const [y, m] = date.split('-').map(Number);
+            ensureYear(y);
+            document.getElementById('yearPicker').value = y;
+            document.getElementById('monthPicker').value = m - 1;
+
+            const wasEdit = Boolean(editId);
+            resetForm();
+            if (!wasEdit) document.getElementById('manualDate').value = date;
+            render();
+        }
+
+        function editRecord(id) {
+            const item = db.find(i => i.id == id);
+            if (!item) return;
+            document.getElementById('amount').value = item.amt;
+            document.getElementById('reason').value = item.reason;
+            document.getElementById('note').value = item.note || '';
+            document.getElementById('manualDate').value = item.date;
+            document.getElementById('editId').value = item.id;
+            document.getElementById('mainBtn').innerText = "UPDATE INFLOW";
+            document.getElementById('subBtn').innerText = "UPDATE OUTFLOW";
+            document.getElementById('cancelEdit').style.display = "block";
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function resetForm() {
+            document.getElementById('amount').value = '';
+            document.getElementById('reason').value = '';
+            document.getElementById('note').value = '';
+            document.getElementById('editId').value = '';
+            document.getElementById('manualDate').value = todayLocal();
+            document.getElementById('mainBtn').innerText = "ADD INFLOW";
+            document.getElementById('subBtn').innerText = "ADD OUTFLOW";
+            document.getElementById('cancelEdit').style.display = "none";
+        }
+
+        function deleteRecord(id) {
+            if(confirm("Confirm Deletion?")) {
+                if (!persist(db.filter(i => i.id != id))) return;
+                if (document.getElementById('editId').value == id) resetForm();
+                render();
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            t.innerText = msg;
+            t.className = "show";
+            clearTimeout(showToast.timer);
+            showToast.timer = setTimeout(() => t.className = "", 3000);
+        }
+
+        function getFilteredRecords(selMonth, selYear) {
+            return db.filter(i => {
+                if (currentView === 'all') return true;
+                const parts = i.date.split('-');
+                const y = parseInt(parts[0], 10);
+                const m = parseInt(parts[1], 10) - 1;
+                if (currentView === 'month') {
+                    return y === selYear && m === selMonth;
+                }
+                return pickedMonths.has(y * 12 + m);
+            }).sort((a, b) => a.date.localeCompare(b.date) || Number(a.id) - Number(b.id));
+        }
+
+        function getRangeLabel(selMonth, selYear) {
+            if (currentView === 'all') return 'ALL YEARLY HISTORY';
+            if (currentView === 'month') return `${months[selMonth]} ${selYear}`;
+            const list = Array.from(pickedMonths).sort((x, y) => x - y);
+            if (!list.length) return 'NO MONTHS SELECTED';
+            const names = list.map(n => months[n % 12].slice(0, 3) + ' ' + Math.floor(n / 12));
+            return `${list.length} ${list.length === 1 ?-box">
                     <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-dim);">MONTHS:</span>
                     <input type="number" id="monthCount" class="custom-span-input" min="1" max="120" value="3" onchange="render()" oninput="render()">
                 </div>

@@ -212,6 +212,175 @@
         <input type="number" id="amount" class="input-custom" placeholder="0.00">
         <label class="label">Note / Sender & Remark (Optional)</label>
         <input type="text" id="note" class="input-custom" placeholder="e.g. Payment received from Sender for...">
+
+        <input type="hidden" id="editId" value="">
+        <button type="button" id="mainBtn" onclick="saveRecord('income')" class="btn-opay">ADD INFLOW</button>
+        <button type="button" id="subBtn" onclick="saveRecord('deduct')" class="btn-opay" style="background: transparent; border: 1px solid var(--opay-red); color: var(--opay-red);">ADD OUTFLOW</button>
+        <button type="button" id="cancelEdit" onclick="resetForm()" class="btn btn-sm btn-link text-white-50 w-100" style="display:none; text-decoration: none;">CANCEL EDIT</button>
+
+        <div class="mt-auto pt-3">
+            <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-secondary w-100">PRINT FULL PAGE REPORT</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="stat-grid">
+            <div class="stat-card card-add">
+                <span class="stat-label label-add">ADDITIONS</span>
+                <div class="stat-value" id="uiInflow">₦0</div>
+            </div>
+            <div class="stat-card card-deduct">
+                <span class="stat-label label-deduct">DEDUCTIONS</span>
+                <div class="stat-value" id="uiOutflow">₦0</div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="btn-group">
+                    <button type="button" id="btnMonth" class="btn btn-sm btn-dark" onclick="setView('month')">Month View</button>
+                    <button type="button" id="btnCustom" class="btn btn-sm btn-outline-dark text-white" onclick="setView('custom')">Month Span</button>
+                    <button type="button" id="btnAll" class="btn btn-sm btn-outline-dark text-white" onclick="setView('all')">All History</button>
+                </div>
+                <div id="customSpanBox" class="custom-span-box">
+                    <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-dim); width: 100%;">TAP MONTHS TO INCLUDE (change the year to add months from other years):</span>
+                    <div id="monthChips" class="d-flex flex-wrap gap-1"></div>
+                    <button type="button" class="btn btn-sm text-white-50" onclick="clearMonths()">Clear</button>
+                </div>
+            </div>
+            <div id="pickerContainer" class="d-flex gap-2">
+                <select id="monthPicker" class="input-custom mb-0" style="width:130px" onchange="render()"></select>
+                <select id="yearPicker" class="input-custom mb-0" style="width:100px" onchange="render()"></select>
+            </div>
+        </div>
+        <div id="logContainer"></div>
+    </div>
+
+    <div id="printArea">
+        <div class="p-header">
+            <div>
+                <h1 id="pTitle" style="margin:0; font-weight: 800; text-transform: uppercase;">FINANCIAL REPORT</h1>
+                <p style="margin:0; text-transform: uppercase; letter-spacing: 1px;" id="pRangeLabel"></p>
+            </div>
+            <div style="text-align: right; font-size: 12px;">
+                <strong>TIMESTAMP:</strong> <br> <span id="pTimestamp"></span>
+            </div>
+        </div>
+        <div class="p-summary-wrapper">
+            <div class="p-box"><small>TOTAL INFLOW</small><br><strong class="text-in" style="font-size: 20px;" id="pIn"></strong></div>
+            <div class="p-box"><small>TOTAL OUTFLOW</small><br><strong class="text-out" style="font-size: 20px;" id="pOut"></strong></div>
+            <div class="p-box" style="border-left: 5px solid #000;"><small>NET BALANCE</small><br><strong style="font-size: 20px;" id="pNet"></strong></div>
+        </div>
+        <div id="pLogBody"></div>
+    </div>
+
+    <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        window.db = [];
+ ad>
+<body>
+
+    <div id="toast">ACTION COMPLETE</div>
+
+    <!-- Upload Source Picker Modal -->
+    <div id="sourceModal" class="modal-backdrop-custom no-print">
+        <div class="modal-box compact">
+            <div class="modal-header-c">
+                <h6 class="fw-800 m-0">CHOOSE UPLOAD SOURCE</h6>
+                <button class="btn btn-sm btn-outline-secondary" onclick="closeSourceModal()">✕</button>
+            </div>
+            <div class="modal-body-c">
+                <button class="choice-btn" onclick="pickLocalFile()">
+                    <span class="choice-icon">💻</span>
+                    <div>
+                        <div class="fw-800" style="font-size:0.92rem;">Pick File on This Device</div>
+                        <small class="text-dim">Select a receipt photo, PDF, CSV, or Excel file</small>
+                    </div>
+                </button>
+
+                <button class="choice-btn" onclick="snapCameraInstant()">
+                    <span class="choice-icon">📸</span>
+                    <div>
+                        <div class="fw-800" style="font-size:0.92rem;">Snap with Camera Now</div>
+                        <small class="text-dim">Opens camera immediately and syncs if signed in</small>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statement / Receipt Preview Modal -->
+    <div id="importModal" class="modal-backdrop-custom no-print">
+        <div class="modal-box">
+            <div class="modal-header-c">
+                <div>
+                    <h6 class="fw-800 m-0">STATEMENT / RECEIPT PREVIEW</h6>
+                    <small class="text-dim" id="importSummaryText">0 transactions detected</small>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary" onclick="closeImportModal()">✕</button>
+            </div>
+            <div class="modal-body-c" id="importPreviewList"></div>
+            <div class="modal-footer-c">
+                <div>
+                    <button class="btn btn-sm btn-outline-light" onclick="toggleAllImport(true)">Select All</button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="toggleAllImport(false)">Unselect All</button>
+                </div>
+                <button class="btn-opay m-0" style="width: auto; padding: 10px 22px;" onclick="confirmImport()">IMPORT SELECTED</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar no-print">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-800 m-0" style="letter-spacing: 2px;">REGISTRY</h5>
+            <span id="syncBadge" class="sync-badge local">INCOGNITO</span>
+        </div>
+
+        <!-- Google Auth Box -->
+        <div class="auth-card" id="authSection">
+            <div id="loggedOutView">
+                <button type="button" class="btn-google" onclick="signInGoogle()">
+                    <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                    Sign In with Google
+                </button>
+                <div style="font-size: 0.68rem; color: var(--text-dim); margin-top: 6px; text-align: center;">Incognito until signed in</div>
+            </div>
+            <div id="loggedInView" style="display:none;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div style="min-width:0;">
+                        <div id="userName" class="fw-800" style="font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">User</div>
+                        <div id="userEmail" style="font-size:0.68rem; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger" style="font-size:0.7rem;" onclick="signOutGoogle()">Logout</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="live-box">
+            <div class="live-time" id="clock">00:00:00</div>
+            <div style="font-size: 0.7rem; color: var(--text-dim); margin-top: 3px;" id="liveDay">...</div>
+        </div>
+
+        <input type="file" id="statementInput" accept=".pdf,.csv,.xlsx,.xls,image/*" style="display:none" onchange="handleStatementUpload(event, false)">
+        <input type="file" id="phoneCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleStatementUpload(event, true)">
+
+        <button type="button" class="btn-import" onclick="openSourceModal()">
+            📄 UPLOAD STATEMENT / SNAP RECEIPT
+        </button>
+
+        <label class="label">Report Heading (for print)</label>
+        <input type="text" id="reportTitle" class="input-custom" placeholder="FINANCIAL REPORT" oninput="saveTitle()">
+        <label class="label">Date</label>
+        <input type="date" id="manualDate" class="input-custom">
+        <label class="label">Reason / Beneficiary</label>
+        <input type="text" id="reason" class="input-custom" placeholder="DESCRIPTION">
+        <label class="label">Amount (₦)</label>
+        <input type="number" id="amount" class="input-custom" placeholder="0.00">
+        <label class="label">Note / Sender & Remark (Optional)</label>
+        <input type="text" id="note" class="input-custom" placeholder="e.g. Payment received from Sender for...">
         
         <input type="hidden" id="editId" value="">
         <button type="button" id="mainBtn" onclick="saveRecord('income')" class="btn-opay">ADD INFLOW</button>

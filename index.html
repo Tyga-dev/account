@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Regulator Flow | V31</title>
+    <title>Regulator Flow | V30 Bridge</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- SheetJS (CSV/XLSX), PDF.js (PDF Statements), Tesseract.js (Receipt Photo OCR) -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -37,6 +38,7 @@
         .tx-note { color: #b5b5b5; font-size: 0.78rem; margin-top: 4px; font-style: italic; }
         .group-header { font-weight: 800; color: var(--opay-teal); margin-top: 25px; margin-bottom: 10px; font-size: 0.85rem; letter-spacing: 1px; border-left: 3px solid var(--opay-teal); padding-left: 10px; text-transform: uppercase; }
 
+        /* Auth & Bridge Cards */
         .auth-card { background: #111; border: 1px solid #262626; border-radius: 12px; padding: 12px; margin-bottom: 16px; }
         .btn-google { background: #fff; color: #000; font-weight: 700; font-size: 0.82rem; border: none; border-radius: 8px; padding: 9px 12px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
         .btn-google:hover { background: #e5e5e5; }
@@ -46,6 +48,7 @@
         .btn-import { background: #161616; border: 1px dashed var(--opay-teal); color: var(--opay-teal); font-weight: 700; font-size: 0.8rem; border-radius: 10px; padding: 10px; width: 100%; cursor: pointer; margin-bottom: 10px; transition: 0.2s; }
         .btn-import:hover { background: rgba(0, 208, 156, 0.1); }
 
+        /* Modals */
         .modal-backdrop-custom { position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
         .modal-backdrop-custom.show { display: flex; }
         .modal-box { background: #121212; border: 1px solid #2a2a2a; border-radius: 18px; width: 100%; max-width: 820px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; }
@@ -53,12 +56,17 @@
         .modal-header-c { padding: 18px 22px; border-bottom: 1px solid #222; display: flex; justify-content: space-between; align-items: center; }
         .modal-body-c { padding: 18px 22px; overflow-y: auto; }
         .modal-footer-c { padding: 14px 22px; border-top: 1px solid #222; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-        .preview-row { background: #181818; border: 1px solid #262626; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: grid; grid-template-columns: 28px 125px 1fr 115px; gap: 10px; align-items: center; }
+        .preview-row { background: #181818; border: 1px solid #262626; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: grid; grid-template-columns: 28px 115px 1fr 110px; gap: 10px; align-items: center; }
         .preview-input { background: #0e0e0e; border: 1px solid #2c2c2c; color: #fff; border-radius: 6px; padding: 5px 8px; font-size: 0.8rem; width: 100%; }
 
         .choice-btn { background: #181818; border: 1px solid #333; color: #fff; border-radius: 14px; padding: 16px; width: 100%; text-align: left; margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; gap: 14px; transition: 0.2s; }
         .choice-btn:hover { border-color: var(--opay-teal); background: rgba(0, 208, 156, 0.08); }
         .choice-icon { font-size: 1.6rem; }
+
+        /* Phone Bridge Incoming Banner */
+        .phone-alert-banner { display: none; background: linear-gradient(135deg, #00d09c, #059669); color: #000; padding: 16px; border-radius: 14px; margin-bottom: 16px; text-align: center; box-shadow: 0 0 25px rgba(0, 208, 156, 0.4); }
+        .phone-alert-banner.active { display: block; animation: pulseBorder 1.5s infinite; }
+        @keyframes pulseBorder { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
 
         .custom-span-box { display: none; align-items: center; gap: 6px; background: #141414; border: 1px solid #333; border-radius: 10px; padding: 4px 10px; }
         .custom-span-box.active { display: flex; flex-wrap: wrap; max-width: 100%; }
@@ -112,6 +120,154 @@
         @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
     </style>
 </head>
+<body>
+
+    <div id="toast">ACTION COMPLETE</div>
+
+    <!-- Upload Source Picker Modal (Laptop vs Phone Camera) -->
+    <div id="sourceModal" class="modal-backdrop-custom no-print">
+        <div class="modal-box compact">
+            <div class="modal-header-c">
+                <h6 class="fw-800 m-0">CHOOSE UPLOAD SOURCE</h6>
+                <button class="btn btn-sm btn-outline-secondary" onclick="closeSourceModal()">✕</button>
+            </div>
+            <div class="modal-body-c">
+                <button class="choice-btn" onclick="pickLocalFile()">
+                    <span class="choice-icon">💻</span>
+                    <div>
+                        <div class="fw-800" style="font-size:0.92rem;">Pick File on This Device</div>
+                        <small class="text-dim">Select a receipt photo, PDF, CSV, or Excel file from storage</small>
+                    </div>
+                </button>
+
+                <button class="choice-btn" onclick="requestPhoneCamera()">
+                    <span class="choice-icon">📱</span>
+                    <div>
+                        <div class="fw-800" style="font-size:0.92rem;">Snap with Linked Phone</div>
+                        <small class="text-dim" id="phoneBridgeSub">Triggers camera on your signed-in phone and sends result here</small>
+                    </div>
+                </button>
+
+                <div id="waitingPhoneBox" style="display:none; background:#181818; border:1px dashed var(--opay-teal); border-radius:12px; padding:14px; text-align:center; margin-top:8px;">
+                    <div class="fw-800" style="color:var(--opay-teal); font-size:0.88rem;">⏳ WAITING FOR PHONE CAMERA...</div>
+                    <small class="text-dim d-block mt-1">Open this app on your phone and tap the green <strong>SNAP RECEIPT NOW</strong> banner.</small>
+                    <button class="btn btn-sm btn-outline-secondary mt-2" onclick="cancelPhoneRequest()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statement / Receipt Preview Modal -->
+    <div id="importModal" class="modal-backdrop-custom no-print">
+        <div class="modal-box">
+            <div class="modal-header-c">
+                <div>
+                    <h6 class="fw-800 m-0">STATEMENT / RECEIPT PREVIEW</h6>
+                    <small class="text-dim" id="importSummaryText">0 transactions detected</small>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary" onclick="closeImportModal()">✕</button>
+            </div>
+            <div class="modal-body-c" id="importPreviewList"></div>
+            <div class="modal-footer-c">
+                <div>
+                    <button class="btn btn-sm btn-outline-light" onclick="toggleAllImport(true)">Select All</button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="toggleAllImport(false)">Unselect All</button>
+                </div>
+                <button class="btn-opay m-0" style="width: auto; padding: 10px 22px;" onclick="confirmImport()">IMPORT SELECTED</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar no-print">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-800 m-0" style="letter-spacing: 2px;">REGISTRY</h5>
+            <span id="syncBadge" class="sync-badge local">LOCAL ONLY</span>
+        </div>
+
+        <!-- Incoming Camera Request Banner (Shows on Phone when Laptop requests a snap) -->
+        <div id="phoneIncomingBanner" class="phone-alert-banner">
+            <div class="fw-800" style="font-size:0.9rem;">💻 LAPTOP REQUESTED A RECEIPT</div>
+            <div style="font-size:0.75rem; margin-bottom:10px;">Tap below to open your camera and send it straight to your laptop</div>
+            <button class="btn btn-dark fw-800 w-100" onclick="triggerDirectCamera()">📸 SNAP RECEIPT NOW</button>
+        </div>
+
+        <!-- Google Auth Box -->
+        <div class="auth-card" id="authSection">
+            <div id="loggedOutView">
+                <button class="btn-google" onclick="signInGoogle()">
+                    <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                    Sync with Google
+                </button>
+                <div style="font-size: 0.68rem; color: var(--text-dim); margin-top: 6px; text-align: center;">Links phone & laptop permanently</div>
+            </div>
+            <div id="loggedInView" style="display:none;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div style="min-width:0;">
+                        <div id="userName" class="fw-800" style="font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">User</div>
+                        <div id="userEmail" style="font-size:0.68rem; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger" style="font-size:0.7rem;" onclick="signOutGoogle()">Logout</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="live-box">
+            <div class="live-time" id="clock">00:00:00</div>
+            <div style="font-size: 0.7rem; color: var(--text-dim); margin-top: 3px;" id="liveDay">...</div>
+        </div>
+
+        <!-- Hidden File & Direct Camera Inputs -->
+        <input type="file" id="statementInput" accept=".pdf,.csv,.xlsx,.xls,image/*" style="display:none" onchange="handleStatementUpload(event, false)">
+        <input type="file" id="phoneCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleStatementUpload(event, true)">
+
+        <button class="btn-import" onclick="openSourceModal()">
+            📄 UPLOAD STATEMENT / SNAP RECEIPT
+        </button>
+
+        <label class="label">Report Heading (for print)</label>
+        <input type="text" id="reportTitle" class="input-custom" placeholder="FINANCIAL REPORT" oninput="saveTitle()">
+        <label class="label">Date</label>
+        <input type="date" id="manualDate" class="input-custom">
+        <label class="label">Reason / Receiver</label>
+        <input type="text" id="reason" class="input-custom" placeholder="DESCRIPTION">
+        <label class="label">Amount (₦)</label>
+        <input type="number" id="amount" class="input-custom" placeholder="0.00">
+        <label class="label">Note / Sender & Narration (Optional)</label>
+        <input type="text" id="note" class="input-custom" placeholder="e.g. Payment received from John for...">
+        
+        <input type="hidden" id="editId" value="">
+        <button id="mainBtn" onclick="saveRecord('income')" class="btn-opay">ADD INFLOW</button>
+        <button id="subBtn" onclick="saveRecord('deduct')" class="btn-opay" style="background: transparent; border: 1px solid var(--opay-red); color: var(--opay-red);">ADD OUTFLOW</button>
+        <button id="cancelEdit" onclick="resetForm()" class="btn btn-sm btn-link text-white-50 w-100" style="display:none; text-decoration: none;">CANCEL EDIT</button>
+
+        <div class="mt-auto pt-3">
+            <button onclick="window.print()" class="btn btn-sm btn-outline-secondary w-100">PRINT FULL PAGE REPORT</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="stat-grid">
+            <div class="stat-card card-add">
+                <span class="stat-label label-add">ADDITIONS</span>
+                <div class="stat-value" id="uiInflow">₦0</div>
+            </div>
+            <div class="stat-card card-deduct">
+                <span class="stat-label label-deduct">DEDUCTIONS</span>
+                <div class="stat-value" id="uiOutflow">₦0</div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="btn-group">
+                    <button id="btnMonth" class="btn btn-sm btn-dark" onclick="setView('month')">Month View</button>
+                    <button id="btnCustom" class="btn btn-sm btn-outline-dark text-white" onclick="setView('custom')">Month Span</button>
+                    <button id="btnAll" class="btn btn-sm btn-outline-dark text-white" onclick="setView('all')">All History</button>
+                </div>
+                <div id="customSpanBox" class="custom-span-box">
+                    <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-dim); width: 100%;">TAP MONTHS TO INCLUDE (change the year to add months from other years):</span>
+                    <div id="monthChips" class="d-flex flex-wrap gap-1"></div>
+     ad>
 <body>
 
     <div id="toast">ACTION COMPLETE</div>

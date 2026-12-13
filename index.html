@@ -280,883 +280,23 @@
         }
 
         window.db = [];
- ad>
-<body>
-
-    <div id="toast">ACTION COMPLETE</div>
-
-    <!-- Upload Source Picker Modal -->
-    <div id="sourceModal" class="modal-backdrop-custom no-print">
-        <div class="modal-box compact">
-            <div class="modal-header-c">
-                <h6 class="fw-800 m-0">CHOOSE UPLOAD SOURCE</h6>
-                <button class="btn btn-sm btn-outline-secondary" onclick="closeSourceModal()">✕</button>
-            </div>
-            <div class="modal-body-c">
-                <button class="choice-btn" onclick="pickLocalFile()">
-                    <span class="choice-icon">💻</span>
-                    <div>
-                        <div class="fw-800" style="font-size:0.92rem;">Pick File on This Device</div>
-                        <small class="text-dim">Select a receipt photo, PDF, CSV, or Excel file</small>
-                    </div>
-                </button>
-
-                <button class="choice-btn" onclick="snapCameraInstant()">
-                    <span class="choice-icon">📸</span>
-                    <div>
-                        <div class="fw-800" style="font-size:0.92rem;">Snap with Camera Now</div>
-                        <small class="text-dim">Opens camera immediately and syncs if signed in</small>
-                    </div>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Statement / Receipt Preview Modal -->
-    <div id="importModal" class="modal-backdrop-custom no-print">
-        <div class="modal-box">
-            <div class="modal-header-c">
-                <div>
-                    <h6 class="fw-800 m-0">STATEMENT / RECEIPT PREVIEW</h6>
-                    <small class="text-dim" id="importSummaryText">0 transactions detected</small>
-                </div>
-                <button class="btn btn-sm btn-outline-secondary" onclick="closeImportModal()">✕</button>
-            </div>
-            <div class="modal-body-c" id="importPreviewList"></div>
-            <div class="modal-footer-c">
-                <div>
-                    <button class="btn btn-sm btn-outline-light" onclick="toggleAllImport(true)">Select All</button>
-                    <button class="btn btn-sm btn-outline-secondary" onclick="toggleAllImport(false)">Unselect All</button>
-                </div>
-                <button class="btn-opay m-0" style="width: auto; padding: 10px 22px;" onclick="confirmImport()">IMPORT SELECTED</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="sidebar no-print">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-800 m-0" style="letter-spacing: 2px;">REGISTRY</h5>
-            <span id="syncBadge" class="sync-badge local">INCOGNITO</span>
-        </div>
-
-        <!-- Google Auth Box -->
-        <div class="auth-card" id="authSection">
-            <div id="loggedOutView">
-                <button type="button" class="btn-google" onclick="signInGoogle()">
-                    <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-                    Sign In with Google
-                </button>
-                <div style="font-size: 0.68rem; color: var(--text-dim); margin-top: 6px; text-align: center;">Incognito until signed in</div>
-            </div>
-            <div id="loggedInView" style="display:none;">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div style="min-width:0;">
-                        <div id="userName" class="fw-800" style="font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">User</div>
-                        <div id="userEmail" style="font-size:0.68rem; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
-                    </div>
-                    <button type="button" class="btn btn-sm btn-outline-danger" style="font-size:0.7rem;" onclick="signOutGoogle()">Logout</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="live-box">
-            <div class="live-time" id="clock">00:00:00</div>
-            <div style="font-size: 0.7rem; color: var(--text-dim); margin-top: 3px;" id="liveDay">...</div>
-        </div>
-
-        <input type="file" id="statementInput" accept=".pdf,.csv,.xlsx,.xls,image/*" style="display:none" onchange="handleStatementUpload(event, false)">
-        <input type="file" id="phoneCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleStatementUpload(event, true)">
-
-        <button type="button" class="btn-import" onclick="openSourceModal()">
-            📄 UPLOAD STATEMENT / SNAP RECEIPT
-        </button>
-
-        <label class="label">Report Heading (for print)</label>
-        <input type="text" id="reportTitle" class="input-custom" placeholder="FINANCIAL REPORT" oninput="saveTitle()">
-        <label class="label">Date</label>
-        <input type="date" id="manualDate" class="input-custom">
-        <label class="label">Reason / Beneficiary</label>
-        <input type="text" id="reason" class="input-custom" placeholder="DESCRIPTION">
-        <label class="label">Amount (₦)</label>
-        <input type="number" id="amount" class="input-custom" placeholder="0.00">
-        <label class="label">Note / Sender & Remark (Optional)</label>
-        <input type="text" id="note" class="input-custom" placeholder="e.g. Payment received from Sender for...">
-        
-        <input type="hidden" id="editId" value="">
-        <button type="button" id="mainBtn" onclick="saveRecord('income')" class="btn-opay">ADD INFLOW</button>
-        <button type="button" id="subBtn" onclick="saveRecord('deduct')" class="btn-opay" style="background: transparent; border: 1px solid var(--opay-red); color: var(--opay-red);">ADD OUTFLOW</button>
-        <button type="button" id="cancelEdit" onclick="resetForm()" class="btn btn-sm btn-link text-white-50 w-100" style="display:none; text-decoration: none;">CANCEL EDIT</button>
-
-        <div class="mt-auto pt-3">
-            <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-secondary w-100">PRINT FULL PAGE REPORT</button>
-        </div>
-    </div>
-
-    <div class="main-content">
-        <div class="stat-grid">
-            <div class="stat-card card-add">
-                <span class="stat-label label-add">ADDITIONS</span>
-                <div class="stat-value" id="uiInflow">₦0</div>
-            </div>
-            <div class="stat-card card-deduct">
-                <span class="stat-label label-deduct">DEDUCTIONS</span>
-                <div class="stat-value" id="uiOutflow">₦0</div>
-            </div>
-        </div>
-
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <div class="btn-group">
-                    <button type="button" id="btnMonth" class="btn btn-sm btn-dark" onclick="setView('month')">Month View</button>
-                    <button type="button" id="btnCustom" class="btn btn-sm btn-outline-dark text-white" onclick="setView('custom')">Month Span</button>
-                    <button type="button" id="btnAll" class="btn btn-sm btn-outline-dark text-white" onclick="setView('all')">All History</button>
-                </div>
-                <div id="customSpanBox" class="custom-span-box">
-                    <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-dim); width: 100%;">TAP MONTHS TO INCLUDE (change the year to add months from other years):</span>
-                    <div id="monthChips" class="d-flex flex-wrap gap-1"></div>
-                    <button type="button" class="btn btn-sm text-white-50" onclick="clearMonths()">Clear</button>
-                </div>
-            </div>
-            <div id="pickerContainer" class="d-flex gap-2">
-                <select id="monthPicker" class="input-custom mb-0" style="width:130px" onchange="render()"></select>
-                <select id="yearPicker" class="input-custom mb-0" style="width:100px" onchange="render()"></select>
-            </div>
-        </div>
-        <div id="logContainer"></div>
-    </div>
-
-    <div id="printArea">
-        <div class="p-header">
-            <div>
-                <h1 id="pTitle" style="margin:0; font-weight: 800; text-transform: uppercase;">FINANCIAL REPORT</h1>
-                <p style="margin:0; text-transform: uppercase; letter-spacing: 1px;" id="pRangeLabel"></p>
-            </div>
-            <div style="text-align: right; font-size: 12px;">
-                <strong>TIMESTAMP:</strong> <br> <span id="pTimestamp"></span>
-            </div>
-        </div>
-        <div class="p-summary-wrapper">
-            <div class="p-box"><small>TOTAL INFLOW</small><br><strong class="text-in" style="font-size: 20px;" id="pIn"></strong></div>
-            <div class="p-box"><small>TOTAL OUTFLOW</small><br><strong class="text-out" style="font-size: 20px;" id="pOut"></strong></div>
-            <div class="p-box" style="border-left: 5px solid #000;"><small>NET BALANCE</small><br><strong style="font-size: 20px;" id="pNet"></strong></div>
-        </div>
-        <div id="pLogBody"></div>
-    </div>
-
-    <script>
-        if (window.pdfjsLib) {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        }
-
-        window.db -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        }
-
-        #toast { visibility: hidden; min-width: 180px; background: var(--opay-teal); color: #000; text-align: center; border-radius: 50px; padding: 10px 18px; position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); font-weight: 800; z-index: 3000; }
-        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
-        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
-        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
-    </style>
-</head>
-<body>
-
-    <div id="toast">ACTION COMPLETE</div>
-
-    <!-- Upload Source Picker Modal (Laptop vs Phone Camera) -->
-    <div id="sourceModal" class="modal-backdrop-custom no-print">
-        <div class="modal-box compact">
-            <div class="modal-header-c">
-                <h6 class="fw-800 m-0">CHOOSE UPLOAD SOURCE</h6>
-                <button class="btn btn-sm btn-outline-secondary" onclick="closeSourceModal()">✕</button>
-            </div>
-            <div class="modal-body-c">
-                <button class="choice-btn" onclick="pickLocalFile()">
-                    <span class="choice-icon">💻</span>
-                    <div>
-                        <div class="fw-800" style="font-size:0.92rem;">Pick File on This Device</div>
-                        <small class="text-dim">Select a receipt photo, PDF, CSV, or Excel file from storage</small>
-                    </div>
-                </button>
-
-                <button class="choice-btn" onclick="requestPhoneCamera()">
-                    <span class="choice-icon">📱</span>
-                    <div>
-                        <div class="fw-800" style="font-size:0.92rem;">Snap with Linked Phone</div>
-                        <small class="text-dim" id="phoneBridgeSub">Triggers camera on your signed-in phone and sends result here</small>
-                    </div>
-                </button>
-
-                <div id="waitingPhoneBox" style="display:none; background:#181818; border:1px dashed var(--opay-teal); border-radius:12px; padding:14px; text-align:center; margin-top:8px;">
-                    <div class="fw-800" style="color:var(--opay-teal); font-size:0.88rem;">⏳ WAITING FOR PHONE CAMERA...</div>
-                    <small class="text-dim d-block mt-1">Open this app on your phone and tap the green <strong>SNAP RECEIPT NOW</strong> banner.</small>
-                    <button class="btn btn-sm btn-outline-secondary mt-2" onclick="cancelPhoneRequest()">Cancel</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Statement / Receipt Preview Modal -->
-    <div id="importModal" class="modal-backdrop-custom no-print">
-        <div class="modal-box">
-            <div class="modal-header-c">
-                <div>
-                    <h6 class="fw-800 m-0">STATEMENT / RECEIPT PREVIEW</h6>
-                    <small class="text-dim" id="importSummaryText">0 transactions detected</small>
-                </div>
-                <button class="btn btn-sm btn-outline-secondary" onclick="closeImportModal()">✕</button>
-            </div>
-            <div class="modal-body-c" id="importPreviewList"></div>
-            <div class="modal-footer-c">
-                <div>
-                    <button class="btn btn-sm btn-outline-light" onclick="toggleAllImport(true)">Select All</button>
-                    <button class="btn btn-sm btn-outline-secondary" onclick="toggleAllImport(false)">Unselect All</button>
-                </div>
-                <button class="btn-opay m-0" style="width: auto; padding: 10px 22px;" onclick="confirmImport()">IMPORT SELECTED</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="sidebar no-print">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-800 m-0" style="letter-spacing: 2px;">REGISTRY</h5>
-            <span id="syncBadge" class="sync-badge local">LOCAL ONLY</span>
-        </div>
-
-        <!-- Incoming Camera Request Banner (Shows on Phone when Laptop requests a snap) -->
-        <div id="phoneIncomingBanner" class="phone-alert-banner">
-            <div class="fw-800" style="font-size:0.9rem;">💻 LAPTOP REQUESTED A RECEIPT</div>
-            <div style="font-size:0.75rem; margin-bottom:10px;">Tap below to open your camera and send it straight to your laptop</div>
-            <button class="btn btn-dark fw-800 w-100" onclick="triggerDirectCamera()">📸 SNAP RECEIPT NOW</button>
-        </div>
-
-        <!-- Google Auth Box -->
-        <div class="auth-card" id="authSection">
-            <div id="loggedOutView">
-                <button class="btn-google" onclick="signInGoogle()">
-                    <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-                    Sync with Google
-                </button>
-                <div style="font-size: 0.68rem; color: var(--text-dim); margin-top: 6px; text-align: center;">Links phone & laptop permanently</div>
-            </div>
-            <div id="loggedInView" style="display:none;">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div style="min-width:0;">
-                        <div id="userName" class="fw-800" style="font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">User</div>
-                        <div id="userEmail" style="font-size:0.68rem; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
-                    </div>
-                    <button class="btn btn-sm btn-outline-danger" style="font-size:0.7rem;" onclick="signOutGoogle()">Logout</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="live-box">
-            <div class="live-time" id="clock">00:00:00</div>
-            <div style="font-size: 0.7rem; color: var(--text-dim); margin-top: 3px;" id="liveDay">...</div>
-        </div>
-
-        <!-- Hidden File & Direct Camera Inputs -->
-        <input type="file" id="statementInput" accept=".pdf,.csv,.xlsx,.xls,image/*" style="display:none" onchange="handleStatementUpload(event, false)">
-        <input type="file" id="phoneCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleStatementUpload(event, true)">
-
-        <button class="btn-import" onclick="openSourceModal()">
-            📄 UPLOAD STATEMENT / SNAP RECEIPT
-        </button>
-
-        <label class="label">Report Heading (for print)</label>
-        <input type="text" id="reportTitle" class="input-custom" placeholder="FINANCIAL REPORT" oninput="saveTitle()">
-        <label class="label">Date</label>
-        <input type="date" id="manualDate" class="input-custom">
-        <label class="label">Reason / Receiver</label>
-        <input type="text" id="reason" class="input-custom" placeholder="DESCRIPTION">
-        <label class="label">Amount (₦)</label>
-        <input type="number" id="amount" class="input-custom" placeholder="0.00">
-        <label class="label">Note / Sender & Narration (Optional)</label>
-        <input type="text" id="note" class="input-custom" placeholder="e.g. Payment received from John for...">
-        
-        <input type="hidden" id="editId" value="">
-        <button id="mainBtn" onclick="saveRecord('income')" class="btn-opay">ADD INFLOW</button>
-        <button id="subBtn" onclick="saveRecord('deduct')" class="btn-opay" style="background: transparent; border: 1px solid var(--opay-red); color: var(--opay-red);">ADD OUTFLOW</button>
-        <button id="cancelEdit" onclick="resetForm()" class="btn btn-sm btn-link text-white-50 w-100" style="display:none; text-decoration: none;">CANCEL EDIT</button>
-
-        <div class="mt-auto pt-3">
-            <button onclick="window.print()" class="btn btn-sm btn-outline-secondary w-100">PRINT FULL PAGE REPORT</button>
-        </div>
-    </div>
-
-    <div class="main-content">
-        <div class="stat-grid">
-            <div class="stat-card card-add">
-                <span class="stat-label label-add">ADDITIONS</span>
-                <div class="stat-value" id="uiInflow">₦0</div>
-            </div>
-            <div class="stat-card card-deduct">
-                <span class="stat-label label-deduct">DEDUCTIONS</span>
-                <div class="stat-value" id="uiOutflow">₦0</div>
-            </div>
-        </div>
-
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <div class="btn-group">
-                    <button id="btnMonth" class="btn btn-sm btn-dark" onclick="setView('month')">Month View</button>
-                    <button id="btnCustom" class="btn btn-sm btn-outline-dark text-white" onclick="setView('custom')">Month Span</button>
-                    <button id="btnAll" class="btn btn-sm btn-outline-dark text-white" onclick="setView('all')">All History</button>
-                </div>
-                <div id="customSpanBox" class="custom-span-box">
-                    <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-dim); width: 100%;">TAP MONTHS TO INCLUDE (change the year to add months from other years):</span>
-                    <div id="monthChips" class="d-flex flex-wrap gap-1"></div>
-     ad>
-<body>
-
-    <div id="toast">ACTION COMPLETE</div>
-
-    <!-- Upload Source Picker Modal -->
-    <div id="sourceModal" class="modal-backdrop-custom no-print">
-        <div class="modal-box compact">
-            <div class="modal-header-c">
-                <h6 class="fw-800 m-0">CHOOSE UPLOAD SOURCE</h6>
-                <button class="btn btn-sm btn-outline-secondary" onclick="closeSourceModal()">✕</button>
-            </div>
-            <div class="modal-body-c">
-                <button class="choice-btn" onclick="pickLocalFile()">
-                    <span class="choice-icon">💻</span>
-                    <div>
-                        <div class="fw-800" style="font-size:0.92rem;">Pick File on This Device</div>
-                        <small class="text-dim">Select a receipt photo, PDF, CSV, or Excel file</small>
-                    </div>
-                </button>
-
-                <button class="choice-btn" onclick="snapCameraInstant()">
-                    <span class="choice-icon">📸</span>
-                    <div>
-                        <div class="fw-800" style="font-size:0.92rem;">Snap with Camera Now</div>
-                        <small class="text-dim">Opens camera immediately and syncs if signed in</small>
-                    </div>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Statement / Receipt Preview Modal -->
-    <div id="importModal" class="modal-backdrop-custom no-print">
-        <div class="modal-box">
-            <div class="modal-header-c">
-                <div>
-                    <h6 class="fw-800 m-0">STATEMENT / RECEIPT PREVIEW</h6>
-                    <small class="text-dim" id="importSummaryText">0 transactions detected</small>
-                </div>
-                <button class="btn btn-sm btn-outline-secondary" onclick="closeImportModal()">✕</button>
-            </div>
-            <div class="modal-body-c" id="importPreviewList"></div>
-            <div class="modal-footer-c">
-                <div>
-                    <button class="btn btn-sm btn-outline-light" onclick="toggleAllImport(true)">Select All</button>
-                    <button class="btn btn-sm btn-outline-secondary" onclick="toggleAllImport(false)">Unselect All</button>
-                </div>
-                <button class="btn-opay m-0" style="width: auto; padding: 10px 22px;" onclick="confirmImport()">IMPORT SELECTED</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="sidebar no-print">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-800 m-0" style="letter-spacing: 2px;">REGISTRY</h5>
-            <span id="syncBadge" class="sync-badge local">INCOGNITO</span>
-        </div>
-
-        <!-- Google Auth Box -->
-        <div class="auth-card" id="authSection">
-            <div id="loggedOutView">
-                <button class="btn-google" onclick="signInGoogle()">
-                    <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-                    Sign In with Google
-                </button>
-                <div style="font-size: 0.68rem; color: var(--text-dim); margin-top: 6px; text-align: center;">Incognito until signed in</div>
-            </div>
-            <div id="loggedInView" style="display:none;">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div style="min-width:0;">
-                        <div id="userName" class="fw-800" style="font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">User</div>
-                        <div id="userEmail" style="font-size:0.68rem; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
-                    </div>
-                    <button class="btn btn-sm btn-outline-danger" style="font-size:0.7rem;" onclick="signOutGoogle()">Logout</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="live-box">
-            <div class="live-time" id="clock">00:00:00</div>
-            <div style="font-size: 0.7rem; color: var(--text-dim); margin-top: 3px;" id="liveDay">...</div>
-        </div>
-
-        <input type="file" id="statementInput" accept=".pdf,.csv,.xlsx,.xls,image/*" style="display:none" onchange="handleStatementUpload(event, false)">
-        <input type="file" id="phoneCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleStatementUpload(event, true)">
-
-        <button class="btn-import" onclick="openSourceModal()">
-            📄 UPLOAD STATEMENT / SNAP RECEIPT
-        </button>
-
-        <label class="label">Report Heading (for print)</label>
-        <input type="text" id="reportTitle" class="input-custom" placeholder="FINANCIAL REPORT" oninput="saveTitle()">
-        <label class="label">Date</label>
-        <input type="date" id="manualDate" class="input-custom">
-        <label class="label">Reason / Beneficiary</label>
-        <input type="text" id="reason" class="input-custom" placeholder="DESCRIPTION">
-        <label class="label">Amount (₦)</label>
-        <input type="number" id="amount" class="input-custom" placeholder="0.00">
-        <label class="label">Note / Sender & Remark (Optional)</label>
-        <input type="text" id="note" class="input-custom" placeholder="e.g. Payment received from Sender for...">
-        
-        <input type="hidden" id="editId" value="">
-        <button id="mainBtn" onclick="saveRecord('income')" class="btn-opay">ADD INFLOW</button>
-        <button id="subBtn" onclick="saveRecord('deduct')" class="btn-opay" style="background: transparent; border: 1px solid var(--opay-red); color: var(--opay-red);">ADD OUTFLOW</button>
-        <button id="cancelEdit" onclick="resetForm()" class="btn btn-sm btn-link text-white-50 w-100" style="display:none; text-decoration: none;">CANCEL EDIT</button>
-
-        <div class="mt-auto pt-3">
-            <button onclick="window.print()" class="btn btn-sm btn-outline-secondary w-100">PRINT FULL PAGE REPORT</button>
-        </div>
-    </div>
-
-    <div class="main-content">
-        <div class="stat-grid">
-            <div class="stat-card card-add">
-                <span class="stat-label label-add">ADDITIONS</span>
-                <div class="stat-value" id="uiInflow">₦0</div>
-            </div>
-            <div class="stat-card card-deduct">
-                <span class="stat-label label-deduct">DEDUCTIONS</span>
-                <div class="stat-value" id="uiOutflow">₦0</div>
-            </div>
-        </div>
-
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <div class="btn-group">
-                    <button id="btnMonth" class="btn btn-sm btn-dark" onclick="setView('month')">Month View</button>
-                    <button id="btnCustom" class="btn btn-sm btn-outline-dark text-white" onclick="setView('custom')">Month Span</button>
-                    <button id="btnAll" class="btn btn-sm btn-outline-dark text-white" onclick="setView('all')">All History</button>
-                </div>
-                <div id="customSpanBox" class="custom-span-box">
-                    <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-dim); width: 100%;">TAP MONTHS TO INCLUDE (change the year to add months from other years):</span>
-                    <div id="monthChips" class="d-flex flex-wrap gap-1"></div>
-                    <button class="btn btn-sm text-white-50" onclick="clearMonths()">Clear</button>
-                </div>
-            </div>
-            <div id="pickerContainer" class="d-flex gap-2">
-                <select id="monthPicker" class="input-custom mb-0" style="width:130px" onchange="render()"></select>
-                <select id="yearPicker" class="input-custom mb-0" style="width:100px" onchange="render()"></select>
-            </div>
-        </div>
-        <div id="logContainer"></div>
-    </div>
-
-    <div id="printArea">
-        <div class="p-header">
-            <div>
-                <h1 id="pTitle" style="margin:0; font-weight: 800; text-transform: uppercase;">FINANCIAL REPORT</h1>
-                <p style="margin:0; text-transform: uppercase; letter-spacing: 1px;" id="pRangeLabel"></p>
-            </div>
-            <div style="text-align: right; font-size: 12px;">
-                <strong>TIMESTAMP:</strong> <br> <span id="pTimestamp"></span>
-            </div>
-        </div>
-        <div class="p-summary-wrapper">
-            <div class="p-box"><small>TOTAL INFLOW</small><br><strong class="text-in" style="font-size: 20px;" id="pIn"></strong></div>
-            <div class="p-box"><small>TOTAL OUTFLOW</small><br><strong class="text-out" style="font-size: 20px;" id="pOut"></strong></div>
-            <div class="p-box" style="border-left: 5px solid #000;"><small>NET BALANCE</small><br><strong style="font-size: 20px;" id="pNet"></strong></div>
-        </div>
-        <div id="pLogBody"></div>
-    </div>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "http -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        }
-
-        #toast { visibility: hidden; min-width: 180px; background: var(--opay-teal); color: #000; text-align: center; border-radius: 50px; padding: 10px 18px; position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); font-weight: 800; z-index: 3000; }
-        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
-        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
-        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
-    </style>
-</head>
-<body>
-
-    <div id="toast">ACTION COMPLETE</div>
-
-    <!-- Upload Source Picker Modal (Laptop vs Phone Camera) -->
-    <div id="sourceModal" class="modal-backdrop-custom no-print">
-        <div class="modal-box compact">
-            <div class="modal-header-c">
-                <h6 class="fw-800 m-0">CHOOSE UPLOAD SOURCE</h6>
-                <button class="btn btn-sm btn-outline-secondary" onclick="closeSourceModal()">✕</button>
-            </div>
-            <div class="modal-body-c">
-                <button class="choice-btn" onclick="pickLocalFile()">
-                    <span class="choice-icon">💻</span>
-                    <div>
-                        <div class="fw-800" style="font-size:0.92rem;">Pick File on This Device</div>
-                        <small class="text-dim">Select a receipt photo, PDF, CSV, or Excel file from storage</small>
-                    </div>
-                </button>
-
-                <button class="choice-btn" onclick="requestPhoneCamera()">
-                    <span class="choice-icon">📱</span>
-                    <div>
-                        <div class="fw-800" style="font-size:0.92rem;">Snap with Linked Phone</div>
-                        <small class="text-dim" id="phoneBridgeSub">Triggers camera on your signed-in phone and sends result here</small>
-                    </div>
-                </button>
-
-                <div id="waitingPhoneBox" style="display:none; background:#181818; border:1px dashed var(--opay-teal); border-radius:12px; padding:14px; text-align:center; margin-top:8px;">
-                    <div class="fw-800" style="color:var(--opay-teal); font-size:0.88rem;">⏳ WAITING FOR PHONE CAMERA...</div>
-                    <small class="text-dim d-block mt-1">Open this app on your phone and tap the green <strong>SNAP RECEIPT NOW</strong> banner.</small>
-                    <button class="btn btn-sm btn-outline-secondary mt-2" onclick="cancelPhoneRequest()">Cancel</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Statement / Receipt Preview Modal -->
-    <div id="importModal" class="modal-backdrop-custom no-print">
-        <div class="modal-box">
-            <div class="modal-header-c">
-                <div>
-                    <h6 class="fw-800 m-0">STATEMENT / RECEIPT PREVIEW</h6>
-                    <small class="text-dim" id="importSummaryText">0 transactions detected</small>
-                </div>
-                <button class="btn btn-sm btn-outline-secondary" onclick="closeImportModal()">✕</button>
-            </div>
-            <div class="modal-body-c" id="importPreviewList"></div>
-            <div class="modal-footer-c">
-                <div>
-                    <button class="btn btn-sm btn-outline-light" onclick="toggleAllImport(true)">Select All</button>
-                    <button class="btn btn-sm btn-outline-secondary" onclick="toggleAllImport(false)">Unselect All</button>
-                </div>
-                <button class="btn-opay m-0" style="width: auto; padding: 10px 22px;" onclick="confirmImport()">IMPORT SELECTED</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="sidebar no-print">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-800 m-0" style="letter-spacing: 2px;">REGISTRY</h5>
-            <span id="syncBadge" class="sync-badge local">LOCAL ONLY</span>
-        </div>
-
-        <!-- Incoming Camera Request Banner (Shows on Phone when Laptop requests a snap) -->
-        <div id="phoneIncomingBanner" class="phone-alert-banner">
-            <div class="fw-800" style="font-size:0.9rem;">💻 LAPTOP REQUESTED A RECEIPT</div>
-            <div style="font-size:0.75rem; margin-bottom:10px;">Tap below to open your camera and send it straight to your laptop</div>
-            <button class="btn btn-dark fw-800 w-100" onclick="triggerDirectCamera()">📸 SNAP RECEIPT NOW</button>
-        </div>
-
-        <!-- Google Auth Box -->
-        <div class="auth-card" id="authSection">
-            <div id="loggedOutView">
-                <button class="btn-google" onclick="signInGoogle()">
-                    <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-                    Sync with Google
-                </button>
-                <div style="font-size: 0.68rem; color: var(--text-dim); margin-top: 6px; text-align: center;">Links phone & laptop permanently</div>
-            </div>
-            <div id="loggedInView" style="display:none;">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div style="min-width:0;">
-                        <div id="userName" class="fw-800" style="font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">User</div>
-                        <div id="userEmail" style="font-size:0.68rem; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
-                    </div>
-                    <button class="btn btn-sm btn-outline-danger" style="font-size:0.7rem;" onclick="signOutGoogle()">Logout</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="live-box">
-            <div class="live-time" id="clock">00:00:00</div>
-            <div style="font-size: 0.7rem; color: var(--text-dim); margin-top: 3px;" id="liveDay">...</div>
-        </div>
-
-        <!-- Hidden File & Direct Camera Inputs -->
-        <input type="file" id="statementInput" accept=".pdf,.csv,.xlsx,.xls,image/*" style="display:none" onchange="handleStatementUpload(event, false)">
-        <input type="file" id="phoneCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleStatementUpload(event, true)">
-
-        <button class="btn-import" onclick="openSourceModal()">
-            📄 UPLOAD STATEMENT / SNAP RECEIPT
-        </button>
-
-        <label class="label">Report Heading (for print)</label>
-        <input type="text" id="reportTitle" class="input-custom" placeholder="FINANCIAL REPORT" oninput="saveTitle()">
-        <label class="label">Date</label>
-        <input type="date" id="manualDate" class="input-custom">
-        <label class="label">Reason / Receiver</label>
-        <input type="text" id="reason" class="input-custom" placeholder="DESCRIPTION">
-        <label class="label">Amount (₦)</label>
-        <input type="number" id="amount" class="input-custom" placeholder="0.00">
-        <label class="label">Note / Sender & Narration (Optional)</label>
-        <input type="text" id="note" class="input-custom" placeholder="e.g. Payment received from John for...">
-        
-        <input type="hidden" id="editId" value="">
-        <button id="mainBtn" onclick="saveRecord('income')" class="btn-opay">ADD INFLOW</button>
-        <button id="subBtn" onclick="saveRecord('deduct')" class="btn-opay" style="background: transparent; border: 1px solid var(--opay-red); color: var(--opay-red);">ADD OUTFLOW</button>
-        <button id="cancelEdit" onclick="resetForm()" class="btn btn-sm btn-link text-white-50 w-100" style="display:none; text-decoration: none;">CANCEL EDIT</button>
-
-        <div class="mt-auto pt-3">
-            <button onclick="window.print()" class="btn btn-sm btn-outline-secondary w-100">PRINT FULL PAGE REPORT</button>
-        </div>
-    </div>
-
-    <div class="main-content">
-        <div class="stat-grid">
-            <div class="stat-card card-add">
-                <span class="stat-label label-add">ADDITIONS</span>
-                <div class="stat-value" id="uiInflow">₦0</div>
-            </div>
-            <div class="stat-card card-deduct">
-                <span class="stat-label label-deduct">DEDUCTIONS</span>
-                <div class="stat-value" id="uiOutflow">₦0</div>
-            </div>
-        </div>
-
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <div class="btn-group">
-                    <button id="btnMonth" class="btn btn-sm btn-dark" onclick="setView('month')">Month View</button>
-                    <button id="btnCustom" class="btn btn-sm btn-outline-dark text-white" onclick="setView('custom')">Month Span</button>
-                    <button id="btnAll" class="btn btn-sm btn-outline-dark text-white" onclick="setView('all')">All History</button>
-                </div>
-                <div id="customSpanBox" class="custom-span-box">
-                    <span style="font-size: 0.72rem; font-weight: 700; color: var(--text-dim); width: 100%;">TAP MONTHS TO INCLUDE (change the year to add months from other years):</span>
-                    <div id="monthChips" class="d-flex flex-wrap gap-1"></div>
-                    <button class="btn btn-sm text-white-50" onclick="clearMonths()">Clear</button>
-                </div>
-            </div>
-            <div id="pickerContainer" class="d-flex gap-2">
-                <select id="monthPicker" class="input-custom mb-0" style="width:130px" onchange="render()"></select>
-                <select id="yearPicker" class="input-custom mb-0" style="width:100px" onchange="render()"></select>
-            </div>
-        </div>
-        <div id="logContainer"></div>
-    </div>
-
-    <div id="printArea">
-        <div class="p-header">
-            <div>
-                <h1 id="pTitle" style="margin:0; font-weight: 800; text-transform: uppercase;">FINANCIAL REPORT</h1>
-                <p style="margin:0; text-transform: uppercase; letter-spacing: 1px;" id="pRangeLabel"></p>
-            </div>
-            <div style="text-align: right; font-size: 12px;">
-                <strong>TIMESTAMP:</strong> <br> <span id="pTimestamp"></span>
-            </div>
-        </div>
-        <div class="p-summary-wrapper">
-            <div class="p-box"><small>TOTAL INFLOW</small><br><strong class="text-in" style="font-size: 20px;" id="pIn"></strong></div>
-            <div class="p-box"><small>TOTAL OUTFLOW</small><br><strong class="text-out" style="font-size: 20px;" id="pOut"></strong></div>
-            <div class="p-box" style="border-left: 5px solid #000;"><small>NET BALANCE</small><br><strong style="font-size: 20px;" id="pNet"></strong></div>
-        </div>
-        <div id="pLogBody"></div>
-    </div>
-
-    <!-- Firebase SDKs (Modular v10) -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyAP5BADrbyPaeR8WYVzZToWabxeVBDTo5I",
-            authDomain: "client-b83b3.firebaseapp.com",
-            databaseURL: "https://client-b83b3-default-rtdb.firebaseio.com",
-            projectId: "client-b83b3",
-            storageBucket: "client-b83b3.firebasestorage.app",
-            messagingSenderId: "653007015347",
-            appId: "1:653007015347:web:7a43260aab8bc2246f4fc6",
-            measurementId: "G-HK03EL3GB6"
-        };
-
-        let auth = null, firestore = null, currentUser = null, unsubSnapshot = null;
-        const DEVICE_ID = localStorage.getItem('reg_device_id') || ('dev_' + Math.random().toString(36).slice(2, 10));
-        localStorage.setItem('reg_device_id', DEVICE_ID);
-        let activeRequestId = null;
-        let bridgeMeta = { requesterDevice: DEVICE_ID, requestId: 'direct' };
-
-        window.isCloudReady = () => Boolean(auth && firestore && currentUser);
-
-        const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        firestore = getFirestore(app);
-
-        onAuthStateChanged(auth, async (user) => {
-            currentUser = user;
-            if (unsubSnapshot) { unsubSnapshot(); unsubSnapshot = null; }
-
-            if (user) {
-                document.getElementById('loggedOutView').style.display = 'none';
-                document.getElementById('loggedInView').style.display = 'block';
-                document.getElementById('userName').innerText = user.displayName || 'Synced Account';
-                document.getElementById('userEmail').innerText = user.email || '';
-                const badge = document.getElementById('syncBadge');
-                badge.innerText = 'CLOUD LINKED';
-                badge.classList.remove('local');
-
-                const userDocRef = doc(firestore, 'regulator_flow', user.uid);
-                let firstLoad = true;
-
-                unsubSnapshot = onSnapshot(userDocRef, async (snap) => {
-                    if (snap.exists()) {
-                        const data = snap.data();
-                        const cloudRecords = Array.isArray(data.records) ? data.records : [];
-
-                        if (firstLoad && cloudRecords.length === 0 && window.db.length > 0) {
-                            await window.syncToCloud(window.db, document.getElementById('reportTitle').value);
-                        } else {
-                            window.db = cloudRecords;
-                            localStorage.setItem(window.STORE_KEY, JSON.stringify(window.db));
-                            if (typeof data.reportTitle === 'string') {
-                                document.getElementById('reportTitle').value = data.reportTitle;
-                                localStorage.setItem('reg_flow_title', data.reportTitle);
-                                window.showTitle();
-                            }
-                            window.db.forEach(i => window.ensureYear(Number(i.date.slice(0, 4))));
-                            window.render();
-                        }
-
-                        // Handle Live Phone Camera Bridge
-                        const bridge = data.cameraBridge || {};
-                        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-                        if (bridge.status === 'requested' && bridge.requesterDevice !== DEVICE_ID) {
-                            bridgeMeta = {
-                                requesterDevice: bridge.requesterDevice,
-                                requestId: bridge.requestId
-                            };
-                            document.getElementById('phoneIncomingBanner').classList.add('active');
-                            if (isMobile && navigator.vibrate) navigator.vibrate([150, 80, 150]);
-                        } else {
-                            document.getElementById('phoneIncomingBanner').classList.remove('active');
-                        }
-
-                        // Laptop receives parsed items captured by the phone
-                        if (bridge.status === 'completed' && bridge.requesterDevice === DEVICE_ID && bridge.requestId === activeRequestId) {
-                            activeRequestId = null;
-                            document.getElementById('waitingPhoneBox').style.display = 'none';
-                            window.closeSourceModal();
-                            await window.clearCameraBridge();
-                            if (Array.isArray(bridge.parsedRows) && bridge.parsedRows.length) {
-                                window.parsedCandidates = bridge.parsedRows;
-                                window.openImportModal(bridge.parsedRows);
-                                window.showToast("RECEIVED FROM PHONE!");
-                            }
-                        }
-                    } else if (window.db.length > 0) {
-                        await window.syncToCloud(window.db, document.getElementById('reportTitle').value);
-                    }
-                    firstLoad = false;
-                });
-            } else {
-                document.getElementById('loggedOutView').style.display = 'block';
-                document.getElementById('loggedInView').style.display = 'none';
-                document.getElementById('phoneIncomingBanner').classList.remove('active');
-                const badge = document.getElementById('syncBadge');
-                badge.innerText = 'LOCAL ONLY';
-                badge.classList.add('local');
-            }
-        });
-
-        window.signInGoogle = async () => {
-            try {
-                const provider = new GoogleAuthProvider();
-                await signInWithPopup(auth, provider);
-                window.showToast("GOOGLE LINKED");
-            } catch (err) {
-                alert("Sign-in error: " + err.message);
-            }
-        };
-
-        window.signOutGoogle = async () => {
-            if (!auth) return;
-            await signOut(auth);
-            window.showToast("SIGNED OUT");
-        };
-
-        window.syncToCloud = async (records, title) => {
-            if (!currentUser || !firestore) return;
-            try {
-                await setDoc(doc(firestore, 'regulator_flow', currentUser.uid), {
-                    records,
-                    reportTitle: title ?? document.getElementById('reportTitle').value,
-                    updatedAt: Date.now()
-                }, { merge: true });
-            } catch (e) {
-                console.error("Cloud sync failed:", e);
-            }
-        };
-
-        window.sendCameraRequestToPhone = async () => {
-            if (!currentUser || !firestore) {
-                return alert("Sign in with Google on both your laptop and phone first to link them.");
-            }
-            activeRequestId = 'req_' + Date.now();
-            document.getElementById('waitingPhoneBox').style.display = 'block';
-            await setDoc(doc(firestore, 'regulator_flow', currentUser.uid), {
-                cameraBridge: {
-                    status: 'requested',
-                    requestId: activeRequestId,
-                    requesterDevice: DEVICE_ID,
-                    timestamp: Date.now()
-                }
-            }, { merge: true });
-        };
-
-        window.sendCapturedRowsToLaptop = async (rows) => {
-            if (!currentUser || !firestore) return;
-            await setDoc(doc(firestore, 'regulator_flow', currentUser.uid), {
-                cameraBridge: {
-                    status: 'completed',
-                    requestId: bridgeMeta.requestId,
-                    requesterDevice: bridgeMeta.requesterDevice,
-                    parsedRows: rows,
-                    timestamp: Date.now()
-                }
-            }, { merge: true });
-        };
-
-        window.clearCameraBridge = async () => {
-            if (!currentUser || !firestore) return;
-            await setDoc(doc(firestore, 'regulator_flow', currentUser.uid), {
-                cameraBridge: { status: 'idle' }
-            }, { merge: true });
-        };
-    </script>
-
-    <script>
-        if (window.pdfjsLib) {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        }
-
-        window.STORE_KEY = 'reg_flow_v23';
-        let storageBroken = false;
-        window.db = loadRecords();
         let currentView = 'month';
+        let pickedMonths = new Set();
         window.parsedCandidates = [];
         const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-        function loadRecords() {
+        function clearIncognitoStorage() {
             try {
-                const data = JSON.parse(localStorage.getItem(window.STORE_KEY) || '[]');
-                if (!Array.isArray(data)) throw new Error('bad data');
-                storageBroken = false;
-                return data;
-            } catch (e) {
-                storageBroken = true;
-                return [];
-            }
+                localStorage.removeItem('reg_flow_v23');
+                localStorage.removeItem('reg_flow_title');
+                localStorage.removeItem('reg_flow_span');
+            } catch (e) {}
         }
+        clearIncognitoStorage();
 
         function persist(next) {
-            if (storageBroken) { alert("Saved records could not be read, so nothing was changed."); return false; }
-            try {
-                localStorage.setItem(window.STORE_KEY, JSON.stringify(next));
-            } catch (e) {
-                alert("Could not save. Browser storage is full or blocked.");
+            if (!window.isCloudReady || !window.isCloudReady()) {
+                alert("Please sign in with Google before saving records.");
                 return false;
             }
             window.db = next;
@@ -1185,6 +325,17 @@
             picker.add(opt, next === -1 ? null : picker.options[next]);
         };
 
+        window.applySignedOutState = function() {
+            window.db = [];
+            document.getElementById('uiInflow').innerText = money(0);
+            document.getElementById('uiOutflow').innerText = money(0);
+            document.getElementById('logContainer').innerHTML = '<p class="text-center py-5 text-white-50">Sign in with Google to view or save records</p>';
+            document.getElementById('reportTitle').value = '';
+            window.showTitle();
+            window.resetForm();
+            window.render();
+        };
+
         function init() {
             const now = new Date();
             const mPicker = document.getElementById('monthPicker');
@@ -1198,7 +349,6 @@
             const yPicker = document.getElementById('yearPicker');
             const thisYear = now.getFullYear();
             for (let y = 2024; y <= thisYear + 1; y++) yPicker.add(new Option(y, y));
-            window.db.forEach(i => window.ensureYear(Number(i.date.slice(0, 4))));
             yPicker.value = thisYear;
 
             document.getElementById('manualDate').value = todayLocal();
@@ -1208,8 +358,6 @@
             }, 1000);
             window.render();
             window.addEventListener('beforeprint', window.render);
-            window.addEventListener('storage', () => { window.db = loadRecords(); window.render(); });
-            if (storageBroken) alert("Saved records could not be read. They have been left untouched.");
         }
 
         function escapeHtml(str) {
@@ -1219,6 +367,10 @@
         }
 
         function saveRecord(type) {
+            if (!window.isCloudReady || !window.isCloudReady()) {
+                alert("Please sign in with Google before adding or editing records.");
+                return;
+            }
             const amt = parseFloat(document.getElementById('amount').value);
             const reason = document.getElementById('reason').value.trim().toUpperCase() || "MISC";
             const note = document.getElementById('note').value.trim();
@@ -1243,12 +395,13 @@
             document.getElementById('monthPicker').value = m - 1;
 
             const wasEdit = Boolean(editId);
-            resetForm();
+            window.resetForm();
             if (!wasEdit) document.getElementById('manualDate').value = date;
             window.render();
         }
 
         function editRecord(id) {
+            if (!window.isCloudReady || !window.isCloudReady()) return alert("Please sign in first.");
             const item = window.db.find(i => i.id == id);
             if (!item) return;
             document.getElementById('amount').value = item.amt;
@@ -1262,7 +415,7 @@
             window.scrollTo({top: 0, behavior: 'smooth'});
         }
 
-        function resetForm() {
+        window.resetForm = function() {
             document.getElementById('amount').value = '';
             document.getElementById('reason').value = '';
             document.getElementById('note').value = '';
@@ -1271,12 +424,13 @@
             document.getElementById('mainBtn').innerText = "ADD INFLOW";
             document.getElementById('subBtn').innerText = "ADD OUTFLOW";
             document.getElementById('cancelEdit').style.display = "none";
-        }
+        };
 
         function deleteRecord(id) {
+            if (!window.isCloudReady || !window.isCloudReady()) return alert("Please sign in first.");
             if(confirm("Confirm Deletion?")) {
                 if (!persist(window.db.filter(i => i.id != id))) return;
-                if (document.getElementById('editId').value == id) resetForm();
+                if (document.getElementById('editId').value == id) window.resetForm();
                 window.render();
             }
         }
@@ -1289,11 +443,8 @@
             window.showToast.timer = setTimeout(() => t.className = "", 3000);
         };
 
-        /* =====================================================================
-           SOURCE PICKER & PHONE CAMERA BRIDGE
-           ===================================================================== */
         function openSourceModal() {
-            document.getElementById('waitingPhoneBox').style.display = 'none';
+            if (!window.isCloudReady || !window.isCloudReady()) return alert("Please sign in before importing statements.");
             document.getElementById('sourceModal').classList.add('show');
         }
         window.closeSourceModal = function() {
@@ -1303,21 +454,64 @@
             window.closeSourceModal();
             document.getElementById('statementInput').click();
         }
-        function requestPhoneCamera() {
-            if (window.sendCameraRequestToPhone) window.sendCameraRequestToPhone();
-        }
-        function cancelPhoneRequest() {
-            document.getElementById('waitingPhoneBox').style.display = 'none';
-            if (window.clearCameraBridge) window.clearCameraBridge();
-        }
-        function triggerDirectCamera() {
+        window.triggerDirectCamera = function() {
+            window.closeSourceModal();
             document.getElementById('phoneCameraInput').click();
+        };
+        async function snapCameraInstant() {
+            window.triggerDirectCamera();
+            if (window.isCloudReady && window.isCloudReady() && window.sendCameraRequestToPhone) {
+                await window.sendCameraRequestToPhone();
+            }
         }
 
-        /* =====================================================================
-           STATEMENT & RECEIPT OCR PARSER (CSV, XLSX, PDF, IMAGE)
-           ===================================================================== */
-        async function handleStatementUpload(event, isFromPhoneBridge) {
+        function preprocessImageForOcr(file) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => {
+                    try {
+                        const scale = img.width < 1200 ? Math.min(2, 1400 / Math.max(img.width, 1)) : 1;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                        const d = imageData.data;
+                        const contrast = 1.35;
+                        const intercept = 128 * (1 - contrast);
+                        for (let i = 0; i < d.length; i += 4) {
+                            const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                            let v = gray * contrast + intercept;
+                            if (v < 0) v = 0;
+                            if (v > 255) v = 255;
+                            d[i] = d[i + 1] = d[i + 2] = v;
+                        }
+                        ctx.putImageData(imageData, 0, 0);
+                        URL.revokeObjectURL(url);
+                        resolve(canvas);
+                    } catch (e) {
+                        URL.revokeObjectURL(url);
+                        resolve(file);
+                    }
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    resolve(file);
+                };
+                img.src = url;
+            });
+        }
+
+        async function handleStatementUpload(event, isFromCamera) {
+            if (!window.isCloudReady || !window.isCloudReady()) {
+                alert("Please sign in before importing statements.");
+                event.target.value = '';
+                return;
+            }
+
             const file = event.target.files[0];
             event.target.value = '';
             if (!file) return;
@@ -1355,22 +549,23 @@
                     rows = parsePdfLines(lines);
                 } else {
                     window.showToast("SCANNING RECEIPT...");
-                    const { data } = await Tesseract.recognize(file, 'eng');
+                    const processedSource = await preprocessImageForOcr(file);
+                    const { data } = await Tesseract.recognize(processedSource, 'eng', {
+                        tessedit_pageseg_mode: Tesseract.PSM.SINGLE_BLOCK
+                    });
                     rows = parseReceiptText(data.text || '');
                 }
 
                 if (!rows.length) {
-                    return alert("Could not read clear fields from that receipt/statement. Make sure the text is sharp and well-lit.");
+                    return alert("Could not detect clear fields. You can still open the form or try a clearer angle.");
                 }
 
-                if (isFromPhoneBridge && window.isCloudReady && window.isCloudReady()) {
+                if (isFromCamera && window.isCloudReady && window.isCloudReady() && window.sendCapturedRowsToLaptop) {
                     await window.sendCapturedRowsToLaptop(rows);
-                    document.getElementById('phoneIncomingBanner').classList.remove('active');
-                    window.showToast("SENT TO LAPTOP!");
-                } else {
-                    window.parsedCandidates = rows;
-                    window.openImportModal(rows);
                 }
+
+                window.parsedCandidates = rows;
+                window.openImportModal(rows);
             } catch (err) {
                 console.error(err);
                 alert("Failed to process file: " + err.message);
@@ -1384,11 +579,11 @@
                 return d.toISOString().slice(0, 10);
             }
             const s = String(val).trim();
-            let m = s.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+            let m = s.match(/(20\d{2})\s*[-\/.,]\s*(0?[1-9]|1[0-2])\s*[-\/.,]\s*(0?[1-9]|[12]\d|3[01])/);
             if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
-            m = s.match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+            m = s.match(/(0?[1-9]|[12]\d|3[01])\s*[-\/.,]\s*(0?[1-9]|1[0-2])\s*[-\/.,]\s*(20\d{2})/);
             if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-            m = s.match(/(\d{1,2})[-\s]([A-Za-z]{3,9})[-\s,]+(\d{4})/);
+            m = s.match(/(0?[1-9]|[12]\d|3[01])\s*[-\s]\s*([A-Za-z]{3,9})\s*[-\s,]\s*(20\d{2})/);
             if (m) {
                 const idx = months.findIndex(mon => mon.toLowerCase().startsWith(m[2].toLowerCase().slice(0, 3)));
                 if (idx !== -1) return `${m[3]}-${String(idx + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
@@ -1399,40 +594,77 @@
         function cleanAmount(val) {
             if (typeof val === 'number') return Math.abs(val);
             if (!val) return 0;
-            const cleaned = String(val).replace(/[₦NGN$,\s]/gi, '');
+            let str = String(val).trim().replace(/^1(?=\d{3}(?:,\d{3})+)/, '');
+            const cleaned = str.replace(/[₦NGN$,\s]/gi, '');
             const num = parseFloat(cleaned);
             return isNaN(num) ? 0 : Math.abs(num);
         }
 
         function parseReceiptText(rawText) {
-            const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const lines = rawText
+                .split(/\r?\n/)
+                .map(l => l.replace(/[|]/g, ' ').replace(/\s+/g, ' ').trim())
+                .filter(Boolean);
             const joined = lines.join('\n');
 
             let amt = 0;
-            const amtLineMatch = joined.match(/(?:transaction\s*amount|amount)\s*[:\-]?\s*[n₦]?\s*([\d,]+(?:\.\d{1,2})?)/i);
-            if (amtLineMatch) {
-                amt = cleanAmount(amtLineMatch[1]);
-            } else {
-                const fallbackAmt = joined.match(/[n₦]\s*([\d,]+(?:\.\d{2})?)/i);
-                if (fallbackAmt) amt = cleanAmount(fallbackAmt[1]);
+            const amtMatch =
+                joined.match(/(?:transaction\s*amount|amount)\s*[:\-]?\s*(?:[n₦]|ngn)?\s*([\d,]+(?:\.\d{1,2})?)/i) ||
+                joined.match(/(?:[n₦]|ngn)\s*([\d,]+(?:\.\d{2})?)/i) ||
+                joined.match(/\b(\d{1,3}(?:,\d{3})+(?:\.\d{2})?)\b/);
+            if (amtMatch) amt = cleanAmount(amtMatch[1]);
+
+            const dateMatch = joined.match(/(?:transaction\s*date|date)\s*[:\-]?\s*([^\n]+)/i);
+            const date = (dateMatch && normalizeDate(dateMatch[1])) || normalizeDate(joined) || todayLocal();
+
+            let sender = '';
+            const beneficiaryLines = [];
+            let remark = '';
+            let currentSection = '';
+
+            for (const line of lines) {
+                if (/transaction\s*amount|transaction\s*type|transaction\s*date|generated\s*from/i.test(line)) {
+                    currentSection = '';
+                    continue;
+                }
+                if (/^(?:sender|from)\b/i.test(line)) {
+                    currentSection = 'sender';
+                    const val = line.replace(/^(?:sender|from)\s*[:\-]?/i, '').trim();
+                    if (val) sender = val;
+                    continue;
+                }
+                if (/^(?:beneficiary|recipient|to)\b/i.test(line)) {
+                    currentSection = 'beneficiary';
+                    const val = line.replace(/^(?:beneficiary|recipient|to)\s*[:\-]?/i, '').trim();
+                    if (val) beneficiaryLines.push(val);
+                    continue;
+                }
+                if (/^(?:remark|narration|for|description)\b/i.test(line)) {
+                    currentSection = 'remark';
+                    const val = line.replace(/^(?:remark|narration|for|description)\s*[:\-]?/i, '').trim();
+                    if (val) remark = val;
+                    continue;
+                }
+                if (/transaction\s*reference|session\s*id|transaction\s*status|if\s+you\s+have|banking\s+with\s+access|0700/i.test(line)) {
+                    currentSection = '';
+                    continue;
+                }
+
+                if (currentSection === 'sender' && !sender) {
+                    sender = line;
+                    currentSection = '';
+                } else if (currentSection === 'beneficiary') {
+                    if (/^\d{10}$/.test(line.replace(/\s+/g, ''))) {
+                        continue;
+                    }
+                    beneficiaryLines.push(line);
+                } else if (currentSection === 'remark' && !remark) {
+                    remark = line;
+                    currentSection = '';
+                }
             }
 
-            let date = todayLocal();
-            const dateLineMatch = joined.match(/(?:transaction\s*date|date)\s*[:\-]?\s*([^\n]+)/i);
-            date = (dateLineMatch && normalizeDate(dateLineMatch[1])) || normalizeDate(joined) || todayLocal();
-
-            const grabField = (labelRegex, stopRegex) => {
-                const m = joined.match(new RegExp(`${labelRegex}\\s*[:\\-]?\\s*([\\s\\S]*?)(?=${stopRegex}|$)`, 'i'));
-                return m ? m[1].replace(/\s+/g, ' ').trim() : '';
-            };
-
-            const stopLabels = '(?:sender|beneficiary|recipient|remark|narration|transaction\\s*reference|session\\s*id|transaction\\s*status|if\\s+you\\s+have)';
-            const sender = grabField('sender', stopLabels);
-            const beneficiaryBlock = grabField('(?:beneficiary|recipient)', stopLabels);
-            const remark = grabField('(?:remark|narration)', stopLabels);
-
-            const benLines = joined.match(/(?:beneficiary|recipient)\s*[:\-]?\s*([^\n]+)/i);
-            const receiverName = ((benLines && benLines[1]) || beneficiaryBlock.split(/\d{10}/)[0] || 'RECEIVER').trim().toUpperCase();
+            const receiverName = (beneficiaryLines[0] || 'BENEFICIARY').toUpperCase();
 
             const noteParts = [];
             if (sender) noteParts.push(`Payment received from ${sender}`);
@@ -1441,7 +673,7 @@
             }
             const note = noteParts.join(' ');
 
-            if (!(amt > 0) && !sender && !beneficiaryBlock) return [];
+            if (!(amt > 0) && !sender && !beneficiaryLines.length) return [];
             return [{
                 checked: true,
                 date,
@@ -1536,7 +768,7 @@
                     <input type="checkbox" ${r.checked ? 'checked' : ''} onchange="window.parsedCandidates[${idx}].checked = this.checked">
                     <input type="date" class="preview-input" value="${r.date}" onchange="window.parsedCandidates[${idx}].date = this.value">
                     <div>
-                        <input type="text" class="preview-input mb-1 fw-800" value="${escapeHtml(r.reason)}" placeholder="Receiver / Description" onchange="window.parsedCandidates[${idx}].reason = this.value.toUpperCase()">
+                        <input type="text" class="preview-input mb-1 fw-800" value="${escapeHtml(r.reason)}" placeholder="Beneficiary / Description" onchange="window.parsedCandidates[${idx}].reason = this.value.toUpperCase()">
                         <input type="text" class="preview-input text-dim" value="${escapeHtml(r.note)}" placeholder="Footnote (Payment received from...)" onchange="window.parsedCandidates[${idx}].note = this.value">
                     </div>
                     <div>
@@ -1561,6 +793,7 @@
         }
 
         function confirmImport() {
+            if (!window.isCloudReady || !window.isCloudReady()) return alert("Please sign in before importing records.");
             const selected = window.parsedCandidates.filter(c => c.checked && c.amt > 0 && c.date);
             if (!selected.length) return alert("Select at least one valid transaction.");
 
@@ -1587,9 +820,6 @@
             window.render();
         }
 
-        /* =====================================================================
-           VIEW & RENDER LOGIC
-           ===================================================================== */
         function getFilteredRecords(selMonth, selYear) {
             return window.db.filter(i => {
                 if (currentView === 'all') return true;
@@ -1612,22 +842,16 @@
             return `${list.length} ${list.length === 1 ? 'MONTH' : 'MONTHS'} (${names.join(', ')})`;
         }
 
-        let pickedMonths = new Set();
-        try { pickedMonths = new Set(JSON.parse(localStorage.getItem('reg_flow_span') || '[]').filter(Number.isFinite)); } catch (e) {}
-
-        function saveSpan() {
-            try { localStorage.setItem('reg_flow_span', JSON.stringify(Array.from(pickedMonths))); } catch (e) {}
-        }
         function toggleMonth(m) {
             const n = parseInt(document.getElementById('yearPicker').value) * 12 + m;
             pickedMonths.has(n) ? pickedMonths.delete(n) : pickedMonths.add(n);
-            saveSpan(); window.render();
+            window.render();
         }
-        function clearMonths() { pickedMonths.clear(); saveSpan(); window.render(); }
+        function clearMonths() { pickedMonths.clear(); window.render(); }
         function drawChips() {
             const y = parseInt(document.getElementById('yearPicker').value);
             document.getElementById('monthChips').innerHTML = months.map((name, m) =>
-                `<button class="month-chip${pickedMonths.has(y * 12 + m) ? ' on' : ''}" onclick="toggleMonth(${m})">${name.slice(0, 3)}</button>`).join('');
+                `<button type="button" class="month-chip${pickedMonths.has(y * 12 + m) ? ' on' : ''}" onclick="toggleMonth(${m})">${name.slice(0, 3)}</button>`).join('');
         }
 
         window.render = function() {
@@ -1665,7 +889,7 @@
                     const safeNote = i.note ? escapeHtml(i.note) : '';
                     const noteUi = safeNote ? `<div class="tx-note">↳ ${safeNote}</div>` : '';
 
-                    html += `<div class="tx-item"><div><strong>${safeReason}</strong><br><small class="text-dim">${i.date}</small>${noteUi}</div><div class="d-flex align-items-center"><span class="${i.type === 'income' ? 'text-success' : 'text-danger'} fw-800">${money(i.amt)}</span><div class="no-print ms-3"><button class="btn btn-sm text-white" onclick="editRecord(${i.id})">✎</button><button class="btn btn-sm text-danger" onclick="deleteRecord(${i.id})">✕</button></div></div></div>`;
+                    html += `<div class="tx-item"><div><strong>${safeReason}</strong><br><small class="text-dim">${i.date}</small>${noteUi}</div><div class="d-flex align-items-center"><span class="${i.type === 'income' ? 'text-success' : 'text-danger'} fw-800">${money(i.amt)}</span><div class="no-print ms-3"><button type="button" class="btn btn-sm text-white" onclick="editRecord(${i.id})">✎</button><button type="button" class="btn btn-sm text-danger" onclick="deleteRecord(${i.id})">✕</button></div></div></div>`;
                     pBody += `<tr><td>${i.date}</td><td><strong>${safeReason}</strong></td><td>${safeNote}</td><td style="text-align:right" class="${i.type === 'income' ? 'text-in' : 'text-out'}">${money(i.amt)}</td></tr>`;
                 });
                 pBody += `</tbody></table>`;
@@ -1697,13 +921,201 @@
         };
         function saveTitle() {
             const val = document.getElementById('reportTitle').value;
-            localStorage.setItem('reg_flow_title', val);
             window.showTitle();
-            if (window.syncToCloud) window.syncToCloud(window.db, val);
+            if (window.isCloudReady && window.isCloudReady() && window.syncToCloud) {
+                window.syncToCloud(window.db, val);
+            } else {
+                document.getElementById('reportTitle').value = '';
+                window.showTitle();
+            }
         }
-        document.getElementById('reportTitle').value = localStorage.getItem('reg_flow_title') || '';
         window.showTitle();
         init();
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAP5BADrbyPaeR8WYVzZToWabxeVBDTo5I",
+            authDomain: "client-b83b3.firebaseapp.com",
+            databaseURL: "https://client-b83b3-default-rtdb.firebaseio.com",
+            projectId: "client-b83b3",
+            storageBucket: "client-b83b3.firebasestorage.app",
+            messagingSenderId: "653007015347",
+            appId: "1:653007015347:web:7a43260aab8bc2246f4fc6",
+            measurementId: "G-HK03EL3GB6"
+        };
+
+        const DEVICE_ID = 'dev_' + Math.random().toString(36).slice(2, 10);
+        let currentUser = null;
+        let unsubSnapshot = null;
+        let activeRequestId = null;
+        let bridgeMeta = { requesterDevice: DEVICE_ID, requestId: 'direct' };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const firestore = getFirestore(app);
+
+        window.isCloudReady = function() {
+            return Boolean(auth && firestore && currentUser);
+        };
+
+        window.signInGoogle = async function() {
+            try {
+                const provider = new GoogleAuthProvider();
+                await signInWithPopup(auth, provider);
+                window.showToast("SIGNED IN");
+            } catch (err) {
+                alert("Sign-in error: " + err.message);
+            }
+        };
+
+        window.signOutGoogle = async function() {
+            try {
+                if (unsubSnapshot) {
+                    unsubSnapshot();
+                    unsubSnapshot = null;
+                }
+                await signOut(auth);
+                currentUser = null;
+                window.applySignedOutState();
+                window.showToast("INCOGNITO MODE");
+            } catch (err) {
+                alert("Sign-out error: " + err.message);
+            }
+        };
+
+        window.syncToCloud = async function(records, title) {
+            if (!currentUser || !firestore) return;
+            try {
+                await setDoc(doc(firestore, 'regulator_flow', currentUser.uid), {
+                    records,
+                    reportTitle: title ?? document.getElementById('reportTitle').value,
+                    updatedAt: Date.now()
+                }, { merge: true });
+            } catch (e) {
+                console.error("Cloud sync failed:", e);
+            }
+        };
+
+        window.sendCameraRequestToPhone = async function() {
+            if (!currentUser || !firestore) return false;
+            activeRequestId = 'req_' + Date.now();
+            await setDoc(doc(firestore, 'regulator_flow', currentUser.uid), {
+                cameraBridge: {
+                    status: 'requested',
+                    requestId: activeRequestId,
+                    requesterDevice: DEVICE_ID,
+                    timestamp: Date.now()
+                }
+            }, { merge: true });
+            return true;
+        };
+
+        window.sendCapturedRowsToLaptop = async function(rows) {
+            if (!currentUser || !firestore) return;
+            await setDoc(doc(firestore, 'regulator_flow', currentUser.uid), {
+                cameraBridge: {
+                    status: 'completed',
+                    requestId: bridgeMeta.requestId,
+                    requesterDevice: bridgeMeta.requesterDevice,
+                    parsedRows: rows,
+                    timestamp: Date.now()
+                }
+            }, { merge: true });
+        };
+
+        window.clearCameraBridge = async function() {
+            if (!currentUser || !firestore) return;
+            await setDoc(doc(firestore, 'regulator_flow', currentUser.uid), {
+                cameraBridge: { status: 'idle' }
+            }, { merge: true });
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            if (unsubSnapshot) {
+                unsubSnapshot();
+                unsubSnapshot = null;
+            }
+
+            if (user) {
+                document.getElementById('loggedOutView').style.display = 'none';
+                document.getElementById('loggedInView').style.display = 'block';
+                document.getElementById('userName').innerText = user.displayName || 'Synced Account';
+                document.getElementById('userEmail').innerText = user.email || '';
+                const badge = document.getElementById('syncBadge');
+                badge.innerText = 'CLOUD SYNCED';
+                badge.classList.remove('local');
+
+                const userDocRef = doc(firestore, 'regulator_flow', user.uid);
+
+                unsubSnapshot = onSnapshot(userDocRef, async (snap) => {
+                    if (!currentUser || currentUser.uid !== user.uid) return;
+
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        const cloudRecords = Array.isArray(data.records) ? data.records : [];
+
+                        window.db = cloudRecords;
+
+                        if (typeof data.reportTitle === 'string') {
+                            document.getElementById('reportTitle').value = data.reportTitle;
+                            window.showTitle();
+                        }
+
+                        window.db.forEach(i => {
+                            if (i.date) window.ensureYear(Number(i.date.slice(0, 4)));
+                        });
+
+                        window.render();
+
+                        const bridge = data.cameraBridge || {};
+
+                        if (bridge.status === 'requested' && bridge.requesterDevice !== DEVICE_ID) {
+                            bridgeMeta = {
+                                requesterDevice: bridge.requesterDevice,
+                                requestId: bridge.requestId
+                            };
+                            await window.clearCameraBridge();
+                            window.triggerDirectCamera();
+                        }
+
+                        if (bridge.status === 'completed' && bridge.requesterDevice === DEVICE_ID && bridge.requestId === activeRequestId) {
+                            activeRequestId = null;
+                            window.closeSourceModal();
+                            await window.clearCameraBridge();
+
+                            if (Array.isArray(bridge.parsedRows) && bridge.parsedRows.length) {
+                                window.parsedCandidates = bridge.parsedRows;
+                                window.openImportModal(bridge.parsedRows);
+                                window.showToast("RECEIVED FROM CAMERA!");
+                            }
+                        }
+                    } else {
+                        window.db = [];
+                        document.getElementById('reportTitle').value = '';
+                        window.showTitle();
+                        window.render();
+                    }
+                }, (error) => {
+                    console.error("Firestore listener error:", error);
+                    alert("Could not load your cloud records: " + error.message);
+                });
+            } else {
+                document.getElementById('loggedOutView').style.display = 'block';
+                document.getElementById('loggedInView').style.display = 'none';
+
+                const badge = document.getElementById('syncBadge');
+                badge.innerText = 'INCOGNITO';
+                badge.classList.add('local');
+
+                window.applySignedOutState();
+            }
+        });
     </script>
 </body>
 </html>
